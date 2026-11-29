@@ -27,7 +27,7 @@ export default function PaiementDemo() {
     <main className="suivi">
       <h1>Paiement de démonstration.</h1>
       <p>
-        Le compte FedaPay n’est pas encore relié à ce site. Aucun argent ne circule ici : ce bouton fait comme si le
+        Le compte FedaPay n’est pas encore relié à ce site. Aucun argent ne circule ici : ce bouton fait comme si le
         paiement avait réussi, pour essayer la suite du parcours.
       </p>
       <button className="bouton bouton-grand" onClick={payer} disabled={!id}>

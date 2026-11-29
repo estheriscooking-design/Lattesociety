@@ -375,6 +375,12 @@ textarea {
   font-size: clamp(36px, 9vw, 76px);
 }
 
+/* Café et allergènes : la ligne qu'on cherche avant de commander */
+.fiche .fiche-infos {
+  font-size: 15px;
+  font-weight: 600;
+}
+
 /* Le glaçon « Esther is cooking » (rendu Blender), posé au-dessus du nom du latté */
 .glacon {
   width: 76px;
@@ -448,6 +454,21 @@ textarea {
   font-size: 14px;
 }
 
+/* Au doigt on glisse, à la souris on clique : chaque écran a sa consigne */
+.geste-souris {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .geste-toucher {
+    display: none;
+  }
+
+  .geste-souris {
+    display: inline;
+  }
+}
+
 .sequence-fixe {
   touch-action: pan-y; /* le glissement horizontal change de latté, le vertical fait défiler */
 }
@@ -484,7 +505,7 @@ textarea {
 .tuiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px 14px;
+  gap: 28px 14px;
   padding: 0;
   list-style: none;
 }
@@ -727,6 +748,54 @@ textarea {
   max-width: 24em;
 }
 
+/* Le prix de chaque quartier, replié tant qu'on ne le demande pas */
+.quartiers {
+  margin-top: 12px;
+}
+
+.quartiers summary {
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.quartiers div {
+  margin-top: 16px;
+}
+
+.quartiers h3 {
+  font-size: 18px;
+}
+
+.quartiers p {
+  font-size: 15px;
+}
+
+/* En cas de problème */
+.problemes {
+  display: grid;
+  gap: 32px;
+  justify-items: start;
+  padding: 88px 16px;
+  background: var(--creme);
+}
+
+.problemes dl {
+  display: grid;
+  gap: 24px;
+}
+
+.problemes dt {
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.problemes dd,
+.problemes > p {
+  max-width: 28em;
+}
+
 /* Pied */
 
 .pied {
@@ -767,7 +836,9 @@ textarea {
 
 .pied-reseaux {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
 }
 
 /* Feuilles : composer un latté, panier, livraison */
@@ -1340,8 +1411,8 @@ textarea {
   }
 
   .tuiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 56px 28px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 44px 24px;
   }
 
   .recap {
@@ -1383,8 +1454,17 @@ textarea {
   }
 
   .livraison dl {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 40px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px 56px;
+  }
+
+  .problemes {
+    padding: 120px 40px;
+  }
+
+  .problemes dl {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px 56px;
   }
 
   .feuille {

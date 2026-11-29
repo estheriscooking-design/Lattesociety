@@ -78,8 +78,8 @@ const whatsapp = (telephone: string, message: string) => {
 };
 const messageDepart = (c: Commande, origine: string) =>
   c.cadeau
-    ? `Bonjour ${c.cadeau.nom}, ici Esther de The Latte Society. ${c.nom} vous offre un latté, le livreur vient de partir. Suivez-le ici : ${origine}/cadeau?k=${c.lienCadeau}`
-    : `Bonjour ${c.nom}, ici Esther de The Latte Society. Votre commande ${c.numero} vient de partir. Suivez-la ici : ${origine}/suivi?c=${c.id}`;
+    ? `Bonjour ${c.cadeau.nom}, ici Esther de The Latte Society. ${c.nom} vous offre un latté, le livreur vient de partir. Suivez-le ici : ${origine}/cadeau?k=${c.lienCadeau}`
+    : `Bonjour ${c.nom}, ici Esther de The Latte Society. Votre commande ${c.numero} vient de partir. Suivez-la ici : ${origine}/suivi?c=${c.id}`;
 
 // Le jour où la commande a été livrée (et non celui où elle a été passée)
 const livreeLe = (c: Commande) =>
@@ -236,7 +236,7 @@ export default function Esther() {
         </p>
         {demo && (
           <p className="erreur">
-            Mode démonstration : FedaPay n’est pas relié, les paiements sont
+            Mode démonstration : FedaPay n’est pas relié, les paiements sont
             simulés.
           </p>
         )}
@@ -299,14 +299,14 @@ export default function Esther() {
                   )}
                   {c.groupe && (
                     <p>
-                      Commande de groupe : <strong>{c.groupe.societe}</strong>.
+                      Commande de groupe : <strong>{c.groupe.societe}</strong>.
                       {c.groupe.facture ? " Facture demandée." : ""}
                       {c.groupe.note ? ` ${c.groupe.note}` : ""}
                     </p>
                   )}
                   {c.groupe?.perso?.type === "prenoms" && (
                     <p>
-                      Un prénom par gobelet :{" "}
+                      Un prénom par gobelet :{" "}
                       {c.groupe.perso.prenoms.split(/\n+/).join(", ")}
                     </p>
                   )}
@@ -334,7 +334,7 @@ export default function Esther() {
                   <p>
                     Payé {fcfa(c.total)}, dont {fcfa(c.frais)} pour le livreur.
                     {c.remise
-                      ? ` Carte de la Society : un latté offert (${fcfa(c.remise)}).`
+                      ? ` Carte de la Society : un latté offert (${fcfa(c.remise)}).`
                       : ""}
                   </p>
                   {c.soucis?.map((s) => (

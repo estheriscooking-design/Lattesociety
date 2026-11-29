@@ -18,6 +18,7 @@ import {
   detailLigne,
   erreurTournee,
   joursOuverts,
+  premierJourGroupe,
   prixLigne,
   tourneesDu,
   type Ligne,
@@ -219,6 +220,7 @@ const gobeletsPris = (toutes: Commande[], jour: string, heure: string, frais: nu
 export async function tourneesOuvertes(frais: number, groupe = false, delai = 1) {
   const toutes = groupe ? [] : await lister(2000);
   return joursOuverts(7, groupe ? delai : 0)
+    .filter((jour) => !groupe || jour >= premierJourGroupe(delai))
     .map((jour) => ({
       jour,
       tournees: tourneesDu(jour, frais)

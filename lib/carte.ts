@@ -13,6 +13,9 @@ export type Latte = {
   haut: string; // couleur du haut du gobelet
   bas: string; // couleur du fond du gobelet
   fond: string; // couleur de la page quand ce latté est à l'écran
+  // PROPOSITION DU 29/11/2026, À FAIRE VALIDER PAR ESTHER : d'après des recettes courantes.
+  cafe: string; // ce qui réveille : café, théine ou rien
+  allergenes: string[]; // avec le lait classique ; le lait d'avoine retire le lait de vache
 };
 
 export const LATTES: Latte[] = [
@@ -26,6 +29,8 @@ export const LATTES: Latte[] = [
     haut: "#F6E7D0",
     bas: "#C28E55",
     fond: "#F8DDB8",
+    cafe: "Avec café",
+    allergenes: ["lait", "gluten (spéculoos)"],
   },
   {
     id: "iced-caramel",
@@ -37,6 +42,8 @@ export const LATTES: Latte[] = [
     haut: "#EBD2B0",
     bas: "#B4743A",
     fond: "#FFD79F",
+    cafe: "Avec café",
+    allergenes: ["lait"],
   },
   {
     id: "brown-sugar-shaken-espresso",
@@ -49,6 +56,8 @@ export const LATTES: Latte[] = [
     haut: "#B07C52",
     bas: "#633A24",
     fond: "#EBC7A2",
+    cafe: "Avec café (espresso)",
+    allergenes: ["lait"],
   },
   {
     id: "matcha",
@@ -61,6 +70,8 @@ export const LATTES: Latte[] = [
     haut: "#7E9A45",
     bas: "#DDE2BC",
     fond: "#DCE2B4",
+    cafe: "Sans café, avec la théine du thé vert",
+    allergenes: ["lait"],
   },
   {
     id: "ube",
@@ -72,6 +83,8 @@ export const LATTES: Latte[] = [
     haut: "#8752C2",
     bas: "#ECDDF6",
     fond: "#E4D2F5",
+    cafe: "Sans café ni théine",
+    allergenes: ["lait"],
   },
   // Ajoutés le 11/2026. Descriptions écrites d'après des recettes courantes, à faire relire par Esther.
   {
@@ -84,6 +97,8 @@ export const LATTES: Latte[] = [
     haut: "#F1E2CC",
     bas: "#7B5134",
     fond: "#F0D8BD",
+    cafe: "Avec café",
+    allergenes: ["lait", "gluten (biscuit)", "œufs (crème au mascarpone)"],
   },
   {
     id: "chocolate-chips",
@@ -95,6 +110,8 @@ export const LATTES: Latte[] = [
     haut: "#A9704A",
     bas: "#4A2A1C",
     fond: "#E8CDB6",
+    cafe: "Avec café",
+    allergenes: ["lait", "soja (chocolat)"],
   },
   {
     id: "compose",
@@ -108,6 +125,8 @@ export const LATTES: Latte[] = [
     haut: "#F3DFC6",
     bas: "#D49A5E",
     fond: "#FFE2BF",
+    cafe: "Avec café",
+    allergenes: ["lait", "selon les sirops : gluten (spéculoos), fruits à coque (noisette)"],
   },
 ];
 
@@ -115,7 +134,7 @@ export type Option = { id: string; nom: string; prix: number | null };
 
 export const LAITS: Option[] = [
   { id: "classique", nom: "Lait classique", prix: 0 },
-  { id: "vegetal", nom: "Lait végétal", prix: 500 } // supplément validé le 11/11/2026,
+  { id: "vegetal", nom: "Lait d’avoine (sans lactose)", prix: 500 }, // supplément validé le 11/11/2026 ; toujours de l'avoine (29/11/2026)
 ];
 
 // Latté à composer : les options sont comprises dans son prix (décision du 11/2026).
@@ -231,14 +250,14 @@ export const HORAIRES: ({ ouverture: string; fermeture: string } | null)[] = [
 ];
 export const DELAI = 30;
 export const HORAIRES_TEXTE =
-  "le lundi de 10 h à 19 h, du mardi au samedi de 15 h 30 à 19 h 30";
+  "le lundi de 10 h à 19 h, du mardi au samedi de 15 h 30 à 19 h 30";
 export const CONTENANCE = "500 ml";
 
 const enMinutes = (h: string) => {
   const [a, b] = h.split(":").map(Number);
   return a * 60 + b;
 };
-const enClair = (h: string) => h.replace(":00", " h").replace(":", " h ");
+const enClair = (h: string) => h.replace(":00", " h").replace(":", " h ");
 
 export const horairesDu = (jour: string) =>
   jour ? HORAIRES[new Date(`${jour}T12:00`).getDay()] : null;
@@ -314,8 +333,9 @@ const TOURNEES_SEMAINE: Record<number, string[]> = {
 export const AVANCE: Record<number, number> = { 500: 45, 1000: 45, 1500: 60, 2000: 60 };
 // Gobelets qu'un livreur emporte en une tournée. Les commandes de groupe ont leur propre course.
 export const CAPACITE = 12;
-// Commandes de groupe : au moins dix gobelets, passées la veille au plus tard
+// Commandes de groupe : au moins dix gobelets, passées la veille avant 18 h 30 (Jonathan, 29/11/2026)
 export const MINI_GROUPE = 10;
+export const LIMITE_GROUPE = "18:30";
 
 // Personnalisation des gobelets pour les commandes de groupe.
 // SUPPLÉMENT ET DÉLAI DE L'AUTOCOLLANT SONT PROVISOIRES (11/2026) : à fixer après le devis de l'imprimeur.
@@ -337,6 +357,11 @@ const dansJours = (n: number) => {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 };
+
+// Premier jour possible pour un groupe : passé 18 h 30, la veille est close et on recule d'un jour
+export function premierJourGroupe(delai = 1): string {
+  return dansJours(maintenantCotonou().minutes >= enMinutes(LIMITE_GROUPE) ? delai + 1 : delai);
+}
 
 export function tourneesDu(jour: string, frais: number): string[] {
   if (!jour) return [];
@@ -362,17 +387,17 @@ export function erreurTournee(jour: string, heure: string, frais: number, groupe
   const m = maintenantCotonou();
   if (jour < m.date) return "Ce jour est déjà passé.";
   if (groupe)
-    return jour >= dansJours(delai)
+    return jour >= premierJourGroupe(delai)
       ? null
       : delai > 1
         ? `Avec un autocollant à imprimer, la livraison se fait au plus tôt dans ${delai} jours.`
-        : "Une commande de groupe se passe la veille au plus tard.";
+        : `Une commande de groupe se passe la veille avant ${heureEnClair(LIMITE_GROUPE)}.`;
   if (jour === m.date && enMinutes(heure) - (AVANCE[frais] ?? 60) < m.minutes)
     return "Cette tournée est déjà en préparation. Choisissez la suivante.";
   return null;
 }
 
-export const heureEnClair = (h: string) => h.replace(":00", " h").replace(":", " h ");
+export const heureEnClair = (h: string) => h.replace(":00", " h").replace(":", " h ");
 export const jourEnClair = (jour: string) => {
   const m = maintenantCotonou().date;
   const texte = new Date(`${jour}T12:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
@@ -424,3 +449,31 @@ export function detailLigne(l: Ligne, avecLait = true): string {
 
 export const fcfa = (n: number) =>
   `${new Intl.NumberFormat("fr-FR").format(n)} F`;
+
+// Numéro WhatsApp d'Esther, au format international sans + (ex. "22901xxxxxxxx").
+// null tant qu'Esther ne l'a pas donné : le bouton « Écrire sur WhatsApp » reste caché.
+export const WHATSAPP: string | null = null;
+
+// En cas de problème. PROPOSITION DE CLAUDE DU 29/11/2026, À FAIRE VALIDER PAR ESTHER avant la mise en ligne.
+export const PROBLEMES: { titre: string; texte: string }[] = [
+  {
+    titre: "Un retard",
+    texte:
+      "Si la livraison a plus de 30 minutes de retard sur l’heure choisie, Esther vous prévient. Au-delà d’une heure, la livraison vous est remboursée.",
+  },
+  {
+    titre: "Personne pour recevoir",
+    texte:
+      "Le livreur vous appelle et attend 10 minutes. Sans réponse, il repart avec le latté. Une nouvelle livraison le même jour reste possible, à vos frais.",
+  },
+  {
+    titre: "Une annulation",
+    texte:
+      "Gratuite tant qu’Esther n’a pas commencé la préparation, et remboursée en entier par Mobile Money. Pour un groupe, jusqu’à la veille 18 h 30.",
+  },
+  {
+    titre: "Un gobelet renversé",
+    texte:
+      "Envoyez une photo dans l’heure qui suit la livraison. Esther refait le latté et vous le relivre, ou vous rembourse.",
+  },
+];

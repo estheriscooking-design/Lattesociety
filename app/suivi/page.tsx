@@ -59,7 +59,7 @@ export default function Suivi() {
   // Le lien à envoyer à la personne à qui on offre : il ne montre ni le prix ni l'adresse
   const prevenir = async (v: Vue) => {
     const url = `${window.location.origin}/cadeau?k=${v.cadeau}`;
-    const text = `${v.pour}, un latté de The Latte Society arrive pour vous. Suivez-le ici :`;
+    const text = `${v.pour}, un latté de The Latte Society arrive pour vous. Suivez-le ici :`;
     try {
       if (navigator.share) return await navigator.share({ text, url });
       await navigator.clipboard.writeText(`${text} ${url}`);
@@ -291,7 +291,7 @@ export default function Suivi() {
             <section className="suivi-detail">
               {souci === "ferme" && !vue.souci && (
                 <button className="lien" onClick={() => setSouci("ouvert")}>
-                  Un souci avec ma commande ?
+                  Un souci avec ma commande ?
                 </button>
               )}
               {souci === "ouvert" && (

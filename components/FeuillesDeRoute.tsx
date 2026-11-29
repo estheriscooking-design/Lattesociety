@@ -36,7 +36,7 @@ export default function FeuillesDeRoute({
     const t = tournees.get(cle) ?? {
       jour: c.quand.jour,
       heure: c.quand.heure,
-      titre: c.groupe ? `Groupe : ${c.groupe.societe}` : (ZONES[c.frais] ?? c.quartier),
+      titre: c.groupe ? `Groupe : ${c.groupe.societe}` : (ZONES[c.frais] ?? c.quartier),
       liste: [],
     };
     t.liste.push(c);

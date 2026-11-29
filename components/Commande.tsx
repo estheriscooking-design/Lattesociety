@@ -361,7 +361,7 @@ export default function Commande({
               <textarea
                 required
                 rows={3}
-                placeholder="Rue et repères : la pharmacie en face, le portail vert, le bureau au 2e étage."
+                placeholder="Rue et repères : la pharmacie en face, le portail vert, le bureau au 2e étage."
                 {...champ("lieu")}
               />
             </label>
@@ -441,7 +441,7 @@ export default function Commande({
             </p>
             {carte && remise === 0 && (
               <p>
-                Carte de la Society : {carte.tampons} latté
+                Carte de la Society : {carte.tampons} latté
                 {carte.tampons > 1 ? "s" : ""} sur {carte.sur}. Le dixième est
                 offert.
               </p>

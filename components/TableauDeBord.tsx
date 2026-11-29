@@ -373,7 +373,7 @@ export default function TableauDeBord() {
       <p>
         {d.alertes.length > 0
           ? `Alertes de nouvelle commande envoyées par ${d.alertes.join(" et ")}.`
-          : "Aucune alerte de nouvelle commande n’est configurée : gardez cet écran ouvert pendant vos horaires."}
+          : "Aucune alerte de nouvelle commande n’est configurée : gardez cet écran ouvert pendant vos horaires."}
       </p>
     </div>
   );

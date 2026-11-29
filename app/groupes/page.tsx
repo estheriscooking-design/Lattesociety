@@ -8,6 +8,7 @@ import Tournees from "@/components/Tournees";
 import {
   LAITS,
   LATTES,
+  LIMITE_GROUPE,
   MINI_GROUPE,
   PERSONNALISATIONS,
   QUARTIERS,
@@ -116,8 +117,9 @@ export default function Groupes() {
       </Link>
       <h1>Pour le bureau ou la fête.</h1>
       <p>
-        À partir de {MINI_GROUPE} lattés, Esther prépare tout pour la même heure et le livreur vient en une seule
-        course. Commandez la veille au plus tard. Le paiement se fait en ligne, en une fois.
+        Dix lattés ou plus, livrés en une seule fois à l’heure de votre réunion ou de votre fête. Un prénom sur chaque
+        gobelet, offert. Commandez la veille avant {heureEnClair(LIMITE_GROUPE)}, le paiement se fait en ligne, en une
+        fois.
       </p>
 
       <form className="groupe" onSubmit={payer}>
@@ -166,8 +168,9 @@ export default function Groupes() {
           </ul>
           <p>
             {gobelets} latté{gobelets > 1 ? "s" : ""} choisi{gobelets > 1 ? "s" : ""}.
-            {manque > 0 ? ` Encore ${manque} pour atteindre ${MINI_GROUPE}.` : ""}
+            {gobelets === 0 ? ` Minimum ${MINI_GROUPE} lattés.` : manque > 0 ? ` Encore ${manque} pour atteindre ${MINI_GROUPE}.` : ""}
           </p>
+          <p>Un latté composé à votre goût ? Notez-le dans les précisions, Esther vous rappelle.</p>
         </section>
 
         <section className="suivi-detail">
@@ -184,7 +187,7 @@ export default function Groupes() {
                     onChange={() => setF((x) => ({ ...x, perso: p.id, jour: "", heure: "" }))}
                   />
                   {p.nom}
-                  {p.prix ? `, + ${fcfa(p.prix)} par gobelet` : ""}
+                  {p.prix ? `, + ${fcfa(p.prix)} par gobelet` : p.id === "prenoms" ? ", offert" : ""}
                 </label>
               ))}
             </div>
@@ -322,7 +325,7 @@ export default function Groupes() {
             </p>
           )}
           <button className="bouton bouton-grand bouton-large" disabled={envoi || manque > 0}>
-            {envoi ? "Un instant…" : manque > 0 ? `Encore ${manque} lattés` : `Payer ${fcfa(total + supplement + frais)}`}
+            {envoi ? "Un instant…" : manque > 0 ? `Encore ${manque} latté${manque > 1 ? "s" : ""}` : `Payer ${fcfa(total + supplement + frais)}`}
           </button>
           {refus && (
             <p className="erreur" role="alert">

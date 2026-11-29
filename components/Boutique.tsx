@@ -10,7 +10,12 @@ import {
   CONTENANCE,
   LATTES,
   LIVRAISON,
+  LIMITE_GROUPE,
   MAX_DESSUS,
+  PROBLEMES,
+  QUARTIERS,
+  WHATSAPP,
+  heureEnClair,
   MAX_SIROPS,
   SIROPS,
   SUPPLEMENTS,
@@ -26,13 +31,13 @@ const CLE = "latte-society-panier-2";
 // La préparation montrée par le gobelet : l'ordre des étapes reste à confirmer par Esther
 const ETAPES = [
   { titre: "D’abord, les glaçons", texte: "Beaucoup de glaçons, pour que le latté reste froid jusqu’à chez vous." },
-  { titre: "Ensuite, le lait", texte: "Du lait bien froid, classique ou végétal. C’est vous qui choisissez." },
+  { titre: "Ensuite, le lait", texte: "Du lait bien froid, classique ou d’avoine. C’est vous qui choisissez." },
   { titre: "Le café et le sirop", texte: "Le café et le sirop de votre latté rejoignent le lait. Ici, le caramel." },
   { titre: "La paille et le sceau", texte: "Esther plante la paille, colle son sceau et confie le gobelet au livreur." },
 ];
 const PHRASE = "Chaque latté est préparé à la commande, par Esther, chez elle, puis livré glacé à votre porte.".split(" ");
 const PHOTOS: [number, string][] = [
-  [2, "Trois lattés glacés alignés sur la table d’Esther : chocolat, matcha et ube."],
+  [2, "Trois lattés glacés alignés sur la table d’Esther : chocolat, matcha et ube."],
   [4, "Les trois mêmes gobelets vus de près, avec leurs glaçons et leurs pailles noires."],
   [3, "Un latté au chocolat au premier plan, un matcha juste derrière."],
 ];
@@ -207,8 +212,8 @@ export default function Boutique() {
                 <span>Esther prépare</span> <span>le vôtre.</span>
               </h1>
               <p>
-                {NOMBRES[LATTES.length - 1]} lattés signature, ou le vôtre à composer. Faits à la commande et livrés à Cotonou et Calavi, du
-                lundi au samedi. Gobelet de {CONTENANCE}, à partir de {fcfa(Math.min(...LATTES.map((l) => l.prix)))} CFA.
+                Lattés glacés faits maison, livrés à Cotonou et Calavi du lundi au samedi. {NOMBRES[LATTES.length - 1]} recettes
+                signature, ou le vôtre à composer, en gobelet de {CONTENANCE}, à partir de {fcfa(Math.min(...LATTES.map((l) => l.prix)))} CFA.
               </p>
               <div className="heros-actions">
                 <a className="bouton bouton-grand" href="#commander">
@@ -281,6 +286,9 @@ export default function Boutique() {
                     </div>
                     <h2>{l.nom}</h2>
                     <p>{l.texte}</p>
+                    <p className="fiche-infos">
+                      {l.cafe}. Contient : {l.allergenes.join(", ")}.
+                    </p>
                     <div className="fiche-achat">
                       <span className="prix">{fcfa(l.prix)}</span>
                       {achat(l, i === latte)}
@@ -304,7 +312,10 @@ export default function Boutique() {
                   </li>
                 ))}
               </ul>
-              <p className="sequence-geste">Glissez vers la gauche pour voir le suivant.</p>
+              <p className="sequence-geste">
+                <span className="geste-toucher">Glissez vers la gauche pour voir le suivant.</span>
+                <span className="geste-souris">Cliquez sur une pastille pour voir un autre latté.</span>
+              </p>
             </div>
           </section>
 
@@ -312,15 +323,18 @@ export default function Boutique() {
             <div className="commander-tete">
               <h2>Choisissez vos lattés</h2>
               <p>
-                Ajoutez vos lattés avec le bouton +. Tous sont servis en gobelet de {CONTENANCE}. Le lait, classique ou végétal (+{fcfa(LAITS.find((l) => l.prix)?.prix ?? 0)}), se choisit ensuite dans votre
-                commande.
+                Ajoutez vos lattés avec le bouton +. Tous sont servis en gobelet de {CONTENANCE}. Le lait se choisit
+                ensuite dans votre commande.
               </p>
               <p>
-                Dix lattés ou plus, pour un bureau ou une fête ?{" "}
+                Intolérant au lactose ? Choisissez le lait d’avoine, +{fcfa(LAITS.find((l) => l.prix)?.prix ?? 0)}.
+              </p>
+              <p>
+                Dix lattés ou plus, pour un bureau ou une fête ?{" "}
                 <Link className="lien" href="/groupes">
                   Passez par la commande de groupe
                 </Link>
-                , la veille au plus tard.
+                , la veille avant {heureEnClair(LIMITE_GROUPE)}.
               </p>
             </div>
             <ul className="tuiles">
@@ -430,23 +444,63 @@ export default function Boutique() {
               <div>
                 <dt>Quand</dt>
                 <dd>
-                  Esther livre par tournées : le lundi entre 11 h et 18 h 30, du mardi au samedi entre 16 h 15 et
-                  19 h 15. Vous choisissez l’heure d’arrivée en commandant, pour le jour même ou à l’avance. Commandez au
+                  Esther livre par tournées : le lundi entre 11 h et 18 h 30, du mardi au samedi entre 16 h 15 et
+                  19 h 15. Vous choisissez l’heure d’arrivée en commandant, pour le jour même ou à l’avance. Commandez au
                   moins 45 minutes avant, une heure pour les quartiers éloignés.
                 </dd>
               </div>
               <div>
                 <dt>Combien</dt>
                 <dd>
-                  La livraison est à votre charge : de {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)} selon votre
-                  quartier. Le montant exact s’affiche quand vous choisissez le vôtre.
+                  La livraison est à votre charge : de {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)} selon votre
+                  quartier.
+                  <details className="quartiers">
+                    <summary>Voir le prix par quartier</summary>
+                    {[...new Set(QUARTIERS.map((q) => q.frais))].map((frais) => (
+                      <div key={frais}>
+                        <h3>{fcfa(frais)}</h3>
+                        <p>
+                          {QUARTIERS.filter((q) => q.frais === frais)
+                            .map((q) => q.nom)
+                            .join(", ")}
+                          .
+                        </p>
+                      </div>
+                    ))}
+                  </details>
                 </dd>
+              </div>
+              <div>
+                <dt>Au frais</dt>
+                <dd>Vos lattés voyagent dans un sac isotherme, pour arriver glacés.</dd>
               </div>
               <div>
                 <dt>Paiement</dt>
                 <dd>En ligne, par Mobile Money (MTN ou Moov), au moment de commander.</dd>
               </div>
             </dl>
+          </section>
+
+          {/* À FAIRE VALIDER PAR ESTHER : les règles de PROBLEMES (lib/carte.ts) sont une proposition */}
+          <section className="problemes" id="problemes">
+            <h2>En cas de problème</h2>
+            <dl>
+              {PROBLEMES.map((p) => (
+                <div key={p.titre}>
+                  <dt>{p.titre}</dt>
+                  <dd>{p.texte}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>
+              Pour tout souci, ouvrez la page de suivi de votre commande et touchez « Un souci avec ma commande ? ».
+              Esther vous répond.
+            </p>
+            {WHATSAPP && (
+              <a className="bouton bouton-grand" href={`https://wa.me/${WHATSAPP}`} rel="noopener">
+                Écrire à Esther sur WhatsApp
+              </a>
+            )}
           </section>
         </main>
       </div>
@@ -471,10 +525,10 @@ export default function Boutique() {
         </Link>
         <p className="pied-reseaux">
           <a className="lien pied-lien" href="https://www.instagram.com/esther_is_cooking/" rel="noopener">
-            Instagram
+            Instagram @esther_is_cooking
           </a>{" "}
           <a className="lien pied-lien" href="https://www.tiktok.com/@esther__tito" rel="noopener">
-            TikTok
+            TikTok @esther__tito
           </a>
         </p>
         <p className="pied-ligne">© The Latte Society, Cotonou. Esther is cooking.</p>
