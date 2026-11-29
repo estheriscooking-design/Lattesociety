@@ -36,6 +36,16 @@ const PHOTOS: [number, string][] = [
   [4, "Les trois mêmes gobelets vus de près, avec leurs glaçons et leurs pailles noires."],
   [3, "Un latté au chocolat au premier plan, un matcha juste derrière."],
 ];
+// rendu Blender de l'ingrédient, posé à côté du glaçon sur la fiche
+const INGREDIENTS: Record<string, string> = {
+  "cookies-butter-cloud": "cookie",
+  "iced-caramel": "caramel",
+  "brown-sugar-shaken-espresso": "sucre_brun",
+  matcha: "matcha",
+  ube: "ube",
+  tiramisu: "tiramisu",
+  "chocolate-chips": "chocolat",
+};
 const NOMBRES = ["Zéro", "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze"];
 
 export default function Boutique() {
@@ -261,8 +271,14 @@ export default function Boutique() {
               <div className="sequence-textes">
                 {LATTES.map((l, i) => (
                   <article key={l.id} className={i === latte ? "fiche fiche-active" : "fiche"} aria-hidden={i !== latte}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- image décorative fixe, déjà en WebP */}
-                    <img className="glacon" src="/ingredients/glacon.webp" alt="" width={400} height={400} loading="lazy" decoding="async" />
+                    <div className="fiche-signes" aria-hidden="true">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- images décoratives fixes, déjà en WebP */}
+                      <img className="glacon" src="/ingredients/glacon.webp" alt="" width={400} height={400} loading="lazy" decoding="async" />
+                      {INGREDIENTS[l.id] && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="ingredient" src={`/ingredients/${INGREDIENTS[l.id]}.webp`} alt="" width={400} height={400} loading="lazy" decoding="async" />
+                      )}
+                    </div>
                     <h2>{l.nom}</h2>
                     <p>{l.texte}</p>
                     <div className="fiche-achat">

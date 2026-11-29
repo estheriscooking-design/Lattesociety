@@ -383,11 +383,30 @@ textarea {
   transform: rotate(-6deg);
 }
 
+/* L'ingrédient du latté (rendu Blender), qui chevauche un peu le glaçon */
+.fiche-signes {
+  display: flex;
+  align-items: flex-end;
+}
+
+.ingredient {
+  width: 50px;
+  height: auto;
+  margin-left: -4px;
+  margin-bottom: 6px;
+  transform: rotate(8deg);
+}
+
 @media (min-width: 860px) {
   .glacon {
     width: 176px;
     margin-bottom: -18px;
     margin-left: -14px;
+  }
+  .ingredient {
+    width: 112px;
+    margin-left: -10px;
+    margin-bottom: 4px;
   }
 }
 
