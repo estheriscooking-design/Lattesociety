@@ -32,7 +32,7 @@ const CLE = "latte-society-panier-2";
 const ETAPES = [
   { titre: "D’abord, les glaçons", texte: "Beaucoup de glaçons, pour que le latté reste froid jusqu’à chez vous." },
   { titre: "Ensuite, le lait", texte: "Du lait bien froid, classique ou d’avoine. C’est vous qui choisissez." },
-  { titre: "Le café et le sirop", texte: "Le café et le sirop de votre latté rejoignent le lait. Ici, le caramel." },
+  { titre: "Le café et le sirop", texte: "Le café et le sirop de votre latté rejoignent le lait. Ici, la cannelle." },
   { titre: "La paille et le sceau", texte: "Esther plante la paille, colle son sceau et confie le gobelet au livreur." },
 ];
 const PHRASE = "Chaque latté est préparé à la commande, par Esther, chez elle, puis livré glacé à votre porte.".split(" ");
@@ -43,13 +43,11 @@ const PHOTOS: [number, string][] = [
 ];
 // rendu Blender de l'ingrédient, posé à côté du glaçon sur la fiche
 const INGREDIENTS: Record<string, string> = {
+  // À FAIRE : rendus de la banane (banana-bread), de la cannelle (cinnamon-roll) et du pain perdu (french-toast)
   "cookies-butter-cloud": "cookie",
-  "iced-caramel": "caramel",
   "brown-sugar-shaken-espresso": "sucre_brun",
   matcha: "matcha",
   ube: "ube",
-  tiramisu: "tiramisu",
-  "chocolate-chips": "chocolat",
 };
 const NOMBRES = ["Zéro", "Un", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze"];
 
@@ -212,8 +210,8 @@ export default function Boutique() {
                 <span>Esther prépare</span> <span>le vôtre.</span>
               </h1>
               <p>
-                Lattés glacés faits maison, livrés à Cotonou et Calavi du lundi au samedi. {NOMBRES[LATTES.length - 1]} recettes
-                signature, ou le vôtre à composer, en gobelet de {CONTENANCE}, à partir de {fcfa(Math.min(...LATTES.map((l) => l.prix)))} CFA.
+                Lattés glacés faits maison, livrés à Cotonou et Calavi du lundi au samedi. {NOMBRES[LATTES.filter((l) => !l.mois).length]} lattés
+                signature et une saveur du mois, en gobelet de {CONTENANCE}, à partir de {fcfa(Math.min(...LATTES.map((l) => l.prix)))} CFA.
               </p>
               <div className="heros-actions">
                 <a className="bouton bouton-grand" href="#commander">
@@ -284,6 +282,7 @@ export default function Boutique() {
                         <img className="ingredient" src={`/ingredients/${INGREDIENTS[l.id]}.webp`} alt="" width={400} height={400} loading="lazy" decoding="async" />
                       )}
                     </div>
+                    {l.mois && <p className="etiquette-mois">{l.mois}</p>}
                     <h2>{l.nom}</h2>
                     <p>{l.texte}</p>
                     <p className="fiche-infos">
@@ -349,6 +348,7 @@ export default function Boutique() {
                       sizes="(max-width: 860px) 50vw, 33vw"
                     />
                   </div>
+                  {l.mois && <p className="etiquette-mois">{l.mois}</p>}
                   <h3>{l.nom}</h3>
                   <p>{l.libre ? "Sirops et dessus compris" : l.sirop ? `Sirop ${l.sirop.toLowerCase()}` : "Recette d’Esther"}</p>
                   <p className="tuile-prix">{fcfa(l.prix)}</p>

@@ -9,6 +9,7 @@ export type Latte = {
   prix: number;
   sirop: string | null; // le sirop de la recette, qu'on ne change pas ; null = pas encore précisé
   libre?: boolean; // le latté à composer : le seul où l'on choisit sirops et dessus
+  mois?: string; // la saveur du mois : petite étiquette au-dessus du nom
   teinte: string; // couleur franche du latté : pastille, couronne, panier
   haut: string; // couleur du haut du gobelet
   bas: string; // couleur du fond du gobelet
@@ -18,10 +19,39 @@ export type Latte = {
   allergenes: string[]; // avec le lait classique ; le lait d'avoine retire le lait de vache
 };
 
+// Carte du lancement, décidée par Jonathan le 29/11/2026 : six lattés, pour qu'il y ait moins de choix,
+// plus une saveur du mois. Sortis : Iced Caramel, Tiramisu, Chocolate Chips et « Composez le vôtre ».
+// Pour remettre le latté à composer, rajouter une entrée avec `libre: true` (l'écran Composer existe encore).
 export const LATTES: Latte[] = [
   {
+    id: "banana-bread",
+    nom: "Banana Bread Latté",
+    texte: "Café, lait glacé et banane mûre, avec une pointe de cannelle et de vanille, comme un banana bread.",
+    prix: 4500,
+    sirop: "Banane",
+    teinte: "#C9963F",
+    haut: "#F4E3BE",
+    bas: "#B9853F",
+    fond: "#F3E3A0",
+    cafe: "Avec café",
+    allergenes: ["lait"],
+  },
+  {
+    id: "cinnamon-roll",
+    nom: "Cinnamon Roll Latté",
+    texte: "Café, lait glacé, cannelle et sucre roux, sous un nuage de crème à la cannelle.",
+    prix: 4000,
+    sirop: "Cannelle",
+    teinte: "#A8653A",
+    haut: "#F2DCC2",
+    bas: "#9C5A33",
+    fond: "#F2C9AE",
+    cafe: "Avec café",
+    allergenes: ["lait"],
+  },
+  {
     id: "cookies-butter-cloud",
-    nom: "Cookies Butter Cloud Latté",
+    nom: "Cookie Butter Cloud Latté",
     texte: "Café, lait et sirop spéculoos, sous un nuage de crème.",
     prix: 4000,
     sirop: "Spéculoos",
@@ -31,33 +61,6 @@ export const LATTES: Latte[] = [
     fond: "#F8DDB8",
     cafe: "Avec café",
     allergenes: ["lait", "gluten (spéculoos)"],
-  },
-  {
-    id: "iced-caramel",
-    nom: "Iced Caramel Latté",
-    texte: "Café, lait froid et sirop caramel, sur beaucoup de glaçons.",
-    prix: 4000,
-    sirop: "Caramel",
-    teinte: "#B4743A",
-    haut: "#EBD2B0",
-    bas: "#B4743A",
-    fond: "#FFD79F",
-    cafe: "Avec café",
-    allergenes: ["lait"],
-  },
-  {
-    id: "brown-sugar-shaken-espresso",
-    nom: "Brown Sugar Shaken Espresso",
-    texte:
-      "Espresso secoué avec du sucre roux et des glaçons, sirop vanille, allongé au lait.",
-    prix: 3500,
-    sirop: "Vanille",
-    teinte: "#633A24",
-    haut: "#B07C52",
-    bas: "#633A24",
-    fond: "#EBC7A2",
-    cafe: "Avec café (espresso)",
-    allergenes: ["lait"],
   },
   {
     id: "matcha",
@@ -74,6 +77,20 @@ export const LATTES: Latte[] = [
     allergenes: ["lait"],
   },
   {
+    id: "brown-sugar-shaken-espresso",
+    nom: "Brown Sugar Shaken Espresso",
+    texte:
+      "Espresso secoué avec du sucre roux et des glaçons, sirop vanille, allongé au lait.",
+    prix: 4000, // validé par Jonathan le 29/11/2026
+    sirop: "Vanille",
+    teinte: "#633A24",
+    haut: "#B07C52",
+    bas: "#633A24",
+    fond: "#EBC7A2",
+    cafe: "Avec café (espresso)",
+    allergenes: ["lait"],
+  },
+  {
     id: "ube",
     nom: "Ube Latté",
     texte: "Ube, l’igname violette, et sirop vanille, sur du lait glacé.",
@@ -86,47 +103,20 @@ export const LATTES: Latte[] = [
     cafe: "Sans café ni théine",
     allergenes: ["lait"],
   },
-  // Ajoutés le 11/2026. Descriptions écrites d'après des recettes courantes, à faire relire par Esther.
+  // La saveur du mois : une seule case, qui change chaque mois. Prix proposé, à valider par Esther.
   {
-    id: "tiramisu",
-    nom: "Tiramisu Latté",
-    texte: "Café et lait glacé au tiramisu, sous une crème poudrée de cacao.",
-    prix: 4000,
-    sirop: "Tiramisu",
-    teinte: "#8A5A3A",
-    haut: "#F1E2CC",
-    bas: "#7B5134",
-    fond: "#F0D8BD",
+    id: "french-toast",
+    nom: "French Toast Latté",
+    mois: "Saveur de décembre",
+    texte: "Café, lait glacé, vanille, cannelle et sirop d’érable, comme un pain perdu, sous une crème légère.",
+    prix: 4500,
+    sirop: "Érable et cannelle",
+    teinte: "#B8782E",
+    haut: "#F7E6C8",
+    bas: "#B8782E",
+    fond: "#F9CF9A",
     cafe: "Avec café",
-    allergenes: ["lait", "gluten (biscuit)", "œufs (crème au mascarpone)"],
-  },
-  {
-    id: "chocolate-chips",
-    nom: "Chocolate Chips Latté",
-    texte: "Café, lait glacé et chocolat, avec des pépites de chocolat.",
-    prix: 3500,
-    sirop: "Chocolat",
-    teinte: "#5C3520",
-    haut: "#A9704A",
-    bas: "#4A2A1C",
-    fond: "#E8CDB6",
-    cafe: "Avec café",
-    allergenes: ["lait", "soja (chocolat)"],
-  },
-  {
-    id: "compose",
-    nom: "Composez le vôtre",
-    texte:
-      "Un latté glacé avec le lait, les sirops et le dessus que vous voulez.",
-    prix: 4000,
-    sirop: null,
-    libre: true,
-    teinte: "#FC740D",
-    haut: "#F3DFC6",
-    bas: "#D49A5E",
-    fond: "#FFE2BF",
-    cafe: "Avec café",
-    allergenes: ["lait", "selon les sirops : gluten (spéculoos), fruits à coque (noisette)"],
+    allergenes: ["lait"],
   },
 ];
 

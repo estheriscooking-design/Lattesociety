@@ -1549,3 +1549,24 @@ textarea {
     padding-bottom: 116px;
   }
 }
+
+/* La saveur du mois : petite étiquette au-dessus du nom, sur la fiche et la tuile */
+.etiquette-mois,
+.tuile .etiquette-mois,
+.fiche .etiquette-mois {
+  justify-self: start;
+  align-self: flex-start;
+  width: fit-content;
+  white-space: nowrap;
+  line-height: 1.4;
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--brun);
+  color: var(--creme-clair);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
