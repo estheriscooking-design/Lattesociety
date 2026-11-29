@@ -290,7 +290,10 @@ export function vueCadeau(c: Commande) {
 const FICHIER = path.join(process.cwd(), ".data", "commandes.json");
 const supabase = () =>
   process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-    ? { url: `${process.env.SUPABASE_URL}/rest/v1/latte_commandes`, cle: process.env.SUPABASE_SERVICE_ROLE_KEY }
+    ? {
+        url: `${process.env.SUPABASE_URL.trim().replace(/\/+$/, "")}/rest/v1/latte_commandes`,
+        cle: process.env.SUPABASE_SERVICE_ROLE_KEY.trim(),
+      }
     : null;
 
 async function rest(chemin: string, init: RequestInit = {}) {
@@ -299,6 +302,15 @@ async function rest(chemin: string, init: RequestInit = {}) {
     ...init,
     headers: { apikey: s.cle, Authorization: `Bearer ${s.cle}`, "Content-Type": "application/json", ...init.headers },
     cache: "no-store",
+  }).catch((e: unknown) => {
+    // « fetch failed » seul ne dit rien : on donne la vraie cause (ENOTFOUND = adresse inconnue,
+    // souvent un projet Supabase en pause ou supprimé) et l'hôte visé, jamais la clé.
+    const cause = (e as { cause?: { code?: string; message?: string } })?.cause;
+    let hote = "adresse illisible";
+    try {
+      hote = new URL(s.url).host;
+    } catch {}
+    throw new Error(`Supabase injoignable (${cause?.code ?? cause?.message ?? String(e)}, ${hote})`);
   });
   if (!r.ok) throw new Error(`Supabase ${r.status} : ${await r.text()}`);
   // Une création ou une modification réussie répond sans contenu (201 ou 204) : rien à lire
