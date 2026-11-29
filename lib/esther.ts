@@ -3,11 +3,16 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
 
 export const COOKIE = "esther";
-export const jeton = () =>
-  process.env.ESTHER_CODE ? createHash("sha256").update(`latte-society|${process.env.ESTHER_CODE}`).digest("hex") : null;
+// Le code tel que posé sur Vercel, sans espace ni retour à la ligne collé par erreur
+const codeAttendu = () => process.env.ESTHER_CODE?.trim() || null;
+
+export const jeton = () => {
+  const attendu = codeAttendu();
+  return attendu ? createHash("sha256").update(`latte-society|${attendu}`).digest("hex") : null;
+};
 
 export function codeJuste(code: string) {
-  const attendu = process.env.ESTHER_CODE;
+  const attendu = codeAttendu();
   if (!attendu) return false;
   const a = createHash("sha256").update(code).digest();
   const b = createHash("sha256").update(attendu).digest();

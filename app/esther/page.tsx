@@ -84,13 +84,18 @@ const messageDepart = (c: Commande, origine: string) =>
 // Le jour où la commande a été livrée (et non celui où elle a été passée)
 const livreeLe = (c: Commande) =>
   new Date(
-    c.historique?.findLast((h) => h.statut === "livree")?.le ?? c.creeLe,
+    // pas de findLast : il manque sur les iPhone d'avant iOS 15.4
+    [...(c.historique ?? [])].reverse().find((h) => h.statut === "livree")?.le ??
+      c.creeLe,
   ).toDateString();
 
 export default function Esther() {
-  const [etat, setEtat] = useState<"chargement" | "code" | "ouvert">(
+  const [etat, setEtat] = useState<"chargement" | "code" | "ouvert" | "erreur">(
     "chargement",
   );
+  const [panne, setPanne] = useState("");
+  const [lent, setLent] = useState(false);
+  const dejaOuvert = useRef(false);
   const [commandes, setCommandes] = useState<Commande[]>([]);
   const [demo, setDemo] = useState(false);
   const [onglet, setOnglet] = useState<"commandes" | "tournees" | "tableau">("commandes");
@@ -112,30 +117,69 @@ export default function Esther() {
     } catch {}
   };
 
-  const charger = useCallback(async () => {
-    const r = await fetch("/api/esther/commandes", { cache: "no-store" }).catch(
-      () => null,
-    );
-    if (!r) return;
-    if (r.status === 401) return setEtat("code");
-    if (!r.ok) return;
-    const j = (await r.json()) as { commandes: Commande[]; demo: boolean };
-    const aPreparer = j.commandes
-      .filter((c) => c.statut === "payee")
-      .map((c) => c.id);
-    if (connues.current && aPreparer.some((id) => !connues.current!.has(id)))
-      sonner();
-    connues.current = new Set(aPreparer);
-    setCommandes(j.commandes);
-    setDemo(j.demo);
-    setEtat("ouvert");
+  // Charge les commandes. Si quelque chose bloque, on le dit au lieu de
+  // laisser une page blanche (vieux téléphones, cookies bloqués, réseau lent).
+  const charger = useCallback(async (apresConnexion = false) => {
+    const premier = !dejaOuvert.current;
+    const arret = new AbortController();
+    const delai = premier ? setTimeout(() => arret.abort(), 8000) : undefined;
+    const r = await fetch("/api/esther/commandes", {
+      cache: "no-store",
+      signal: arret.signal,
+    }).catch((e: unknown) => (e instanceof Error ? e : new Error(String(e))));
+    clearTimeout(delai);
+    // Une fois la page ouverte, un raté du rafraîchissement ne casse rien :
+    // on garde la liste affichée et on réessaie dix secondes plus tard.
+    const echec = (message: string) => {
+      if (!dejaOuvert.current) {
+        setPanne(message);
+        setEtat("erreur");
+      }
+    };
+    if (r instanceof Error)
+      return echec(
+        r.name === "AbortError"
+          ? "Le serveur ne répond pas (plus de 8 secondes)."
+          : `Pas de connexion au serveur (${r.message}).`,
+      );
+    if (r.status === 401) {
+      dejaOuvert.current = false;
+      if (apresConnexion)
+        return echec(
+          "Votre navigateur bloque les cookies, ouvrez la page dans Safari ou Chrome.",
+        );
+      return setEtat("code");
+    }
+    if (!r.ok) {
+      const j = (await r.json().catch(() => null)) as { erreur?: string } | null;
+      return echec(`Erreur ${r.status}${j?.erreur ? ` : ${j.erreur}` : ""}.`);
+    }
+    try {
+      const j = (await r.json()) as { commandes: Commande[]; demo: boolean };
+      const aPreparer = j.commandes
+        .filter((c) => c.statut === "payee")
+        .map((c) => c.id);
+      if (connues.current && aPreparer.some((id) => !connues.current!.has(id)))
+        sonner();
+      connues.current = new Set(aPreparer);
+      setCommandes(j.commandes);
+      setDemo(j.demo);
+      dejaOuvert.current = true;
+      setEtat("ouvert");
+    } catch (e) {
+      echec(`Réponse illisible (${e instanceof Error ? e.message : String(e)}).`);
+    }
   }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- premier chargement des commandes
     charger();
-    const tic = setInterval(charger, 10000);
-    return () => clearInterval(tic);
+    const tic = setInterval(() => charger(), 10000);
+    const patience = setTimeout(() => setLent(true), 4000);
+    return () => {
+      clearInterval(tic);
+      clearTimeout(patience);
+    };
   }, [charger]);
 
   const avancer = async (id: string, statut: Statut) => {
@@ -147,7 +191,43 @@ export default function Esther() {
     charger();
   };
 
-  if (etat === "chargement") return <main className="esther" />;
+  if (etat === "chargement")
+    return (
+      <main className="esther">
+        <div className="esther-code">
+          <h1>Les commandes</h1>
+          <p role="status">Chargement…</p>
+          {lent && (
+            <p>
+              C’est long. Vérifiez la connexion internet, puis rechargez la
+              page.
+            </p>
+          )}
+        </div>
+      </main>
+    );
+
+  if (etat === "erreur")
+    return (
+      <main className="esther">
+        <div className="esther-code">
+          <h1>Les commandes</h1>
+          <p className="erreur" role="alert">
+            La page n’a pas pu s’ouvrir. {panne}
+          </p>
+          <button
+            className="bouton bouton-grand"
+            onClick={() => {
+              setPanne("");
+              setEtat("chargement");
+              charger();
+            }}
+          >
+            Réessayer
+          </button>
+        </div>
+      </main>
+    );
 
   if (etat === "code")
     return (
@@ -156,15 +236,16 @@ export default function Esther() {
           className="esther-code"
           onSubmit={async (e) => {
             e.preventDefault();
+            setErreur("");
             const r = await fetch("/api/esther/connexion", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ code }),
-            });
-            if (r.ok) {
-              setErreur("");
-              charger();
-            } else setErreur("Code incorrect.");
+            }).catch(() => null);
+            if (!r) return setErreur("Pas de connexion au serveur, réessayez.");
+            if (r.ok) return charger(true);
+            if (r.status === 401) return setErreur("Code incorrect.");
+            setErreur(`Erreur ${r.status}, réessayez dans un instant.`);
           }}
         >
           <h1>Les commandes</h1>
