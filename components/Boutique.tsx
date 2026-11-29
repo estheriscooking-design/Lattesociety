@@ -261,6 +261,8 @@ export default function Boutique() {
               <div className="sequence-textes">
                 {LATTES.map((l, i) => (
                   <article key={l.id} className={i === latte ? "fiche fiche-active" : "fiche"} aria-hidden={i !== latte}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- image décorative fixe, déjà en WebP */}
+                    <img className="glacon" src="/ingredients/glacon.webp" alt="" width={400} height={400} loading="lazy" decoding="async" />
                     <h2>{l.nom}</h2>
                     <p>{l.texte}</p>
                     <div className="fiche-achat">

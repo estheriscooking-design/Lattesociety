@@ -375,6 +375,22 @@ textarea {
   font-size: clamp(36px, 9vw, 76px);
 }
 
+/* Le glaçon « Esther is cooking » (rendu Blender), posé au-dessus du nom du latté */
+.glacon {
+  width: 76px;
+  height: auto;
+  margin-bottom: -6px;
+  transform: rotate(-6deg);
+}
+
+@media (min-width: 860px) {
+  .glacon {
+    width: 176px;
+    margin-bottom: -18px;
+    margin-left: -14px;
+  }
+}
+
 .fiche-achat {
   display: flex;
   align-items: center;
