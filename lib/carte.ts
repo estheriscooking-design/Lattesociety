@@ -20,8 +20,8 @@ export type Latte = {
 };
 
 // Carte du lancement, décidée par Jonathan le 29/11/2026 : six lattés, pour qu'il y ait moins de choix,
-// plus une saveur du mois. Sortis : Iced Caramel, Tiramisu, Chocolate Chips et « Composez le vôtre ».
-// Pour remettre le latté à composer, rajouter une entrée avec `libre: true` (l'écran Composer existe encore).
+// plus une saveur du mois. Sortis : Iced Caramel, Tiramisu, Chocolate Chips.
+// « Composez le vôtre » retiré le 29/11, remis le 30/11/2026 à la demande de Jonathan (dernière entrée).
 export const LATTES: Latte[] = [
   {
     id: "banana-bread",
@@ -118,13 +118,28 @@ export const LATTES: Latte[] = [
     cafe: "Avec café",
     allergenes: ["lait"],
   },
+  // Remis par Jonathan le 30/11/2026, à 4 000 F, sirops et dessus compris (plafonds plus bas).
+  {
+    id: "compose",
+    nom: "Composez le vôtre",
+    texte: "Un latté glacé avec le lait, les sirops et le dessus que vous voulez.",
+    prix: 4000,
+    sirop: null,
+    libre: true,
+    teinte: "#FC740D",
+    haut: "#F3DFC6",
+    bas: "#D49A5E",
+    fond: "#FFE2BF",
+    cafe: "Avec café",
+    allergenes: ["lait", "selon les sirops : gluten (spéculoos), fruits à coque (noisette)"],
+  },
 ];
 
 export type Option = { id: string; nom: string; prix: number | null };
 
 export const LAITS: Option[] = [
   { id: "classique", nom: "Lait classique", prix: 0 },
-  { id: "vegetal", nom: "Lait d’avoine (sans lactose)", prix: 500 }, // supplément validé le 11/11/2026 ; toujours de l'avoine (29/11/2026)
+  { id: "vegetal", nom: "Lait d’avoine (sans lactose)", prix: 700 }, // 700 F décidé par Jonathan le 30/11/2026 (500 F ne couvrait plus le surcoût) ; toujours de l'avoine
 ];
 
 // Latté à composer : les options sont comprises dans son prix (décision du 11/2026).
