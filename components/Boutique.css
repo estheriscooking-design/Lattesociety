@@ -1,0 +1,499 @@
+/* Boutique simplifiée inspirée de Swoon, avec les couleurs et contenus de Latte Society. */
+.boutique {
+  --encre-boutique: #4d2f2f;
+  --creme-boutique: #fff6e6;
+  --papier-boutique: #fffaf0;
+  min-height: 100svh;
+  padding-bottom: 40px;
+  overflow-x: clip;
+  background: var(--fond-latte, var(--creme-boutique));
+  color: var(--encre-boutique);
+  font-family: "General Sans", system-ui, sans-serif;
+  transition: background-color 280ms ease;
+}
+
+.boutique button,
+.boutique a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.boutique h1,
+.boutique h2,
+.boutique h3 {
+  color: var(--teinte-latte, var(--encre-boutique));
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-variation-settings: "wdth" 72;
+  font-weight: 900;
+  line-height: 0.98;
+  text-wrap: balance;
+  text-transform: uppercase;
+}
+
+.entete-boutique {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: 12px clamp(20px, 4vw, 48px);
+}
+
+.logo-boutique img {
+  width: clamp(90px, 11vw, 132px);
+}
+
+.actions-entete {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bouton-panier,
+.bouton-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border: 0;
+  cursor: pointer;
+}
+
+.bouton-panier {
+  gap: 10px;
+  padding: 7px 10px 7px 16px;
+  border-radius: 999px;
+  background: var(--encre-boutique);
+  color: var(--creme-boutique) !important;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bouton-panier:hover,
+.ajouter-panier:hover,
+.bouton-panier-bas:hover {
+  background: var(--orange);
+  color: var(--encre-boutique) !important;
+}
+
+.nombre-panier {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--creme-boutique);
+  color: var(--encre-boutique);
+  font-variant-numeric: tabular-nums;
+}
+
+.bouton-menu {
+  width: 44px;
+  padding: 0;
+  background: transparent;
+}
+
+.boutique-principale {
+  width: min(100%, 1440px);
+  margin: 0 auto;
+}
+
+.produit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.82fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: min(790px, calc(100svh - 66px));
+  padding: 10px clamp(20px, 5vw, 72px) 24px;
+}
+
+.image-produit {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 420px;
+}
+
+.gobelet-produit {
+  width: min(100%, 600px);
+  max-height: 68svh;
+  object-fit: contain;
+  animation: produit-apparait 340ms ease-out both;
+}
+
+@keyframes produit-apparait {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.choix-lattes {
+  grid-area: 2 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1vw, 16px);
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.rail-lattes {
+  display: flex;
+  align-items: center;
+  gap: clamp(1px, 0.4vw, 8px);
+  max-width: min(70vw, 680px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.rail-lattes::-webkit-scrollbar { display: none; }
+
+.vignette-latte {
+  display: grid;
+  flex: 0 0 66px;
+  place-items: center;
+  width: 66px;
+  height: 68px;
+  padding: 5px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.vignette-latte img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.vignette-latte:hover,
+.vignette-active {
+  background: var(--creme-boutique);
+}
+
+.vignette-active img { transform: scale(1.12); }
+
+.fleche-latte {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1.5px solid var(--encre-boutique); /* slop-ok : commande circulaire d’un carrousel */
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fleche-latte:hover { background: var(--encre-boutique); color: var(--creme-boutique) !important; }
+
+.fiche-produit {
+  grid-area: 1 / 2 / span 2 / span 1;
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 16px;
+  max-width: 590px;
+  padding: 28px 0 40px clamp(24px, 4vw, 64px);
+}
+
+.format-produit,
+.livraison-courte {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.format-produit { text-transform: uppercase; }
+
+.fiche-produit h1 {
+  max-width: 12ch;
+  font-size: clamp(42px, 5vw, 76px);
+}
+
+.mois-produit {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.description-produit {
+  max-width: 29ch;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.lien-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.achat-produit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.quantite-produit {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: 42px 30px 42px;
+  align-items: center;
+  height: 52px;
+  border: 1px solid var(--encre-boutique); /* slop-ok : contrôle de quantité */
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.quantite-produit button {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.quantite-produit button:disabled { cursor: default; color: var(--brun-clair); }
+.quantite-produit output { text-align: center; font-variant-numeric: tabular-nums; }
+
+.ajouter-panier,
+.bouton-panier-bas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--encre-boutique);
+  color: var(--creme-boutique) !important;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.achat-produit .ajouter-panier { flex: 1 1 auto; }
+.ajouter-panier strong { padding-left: 14px; border-left: 1px solid currentColor; font-variant-numeric: tabular-nums; }
+.livraison-courte { margin-top: 2px; font-size: 13px; }
+
+.raccourcis-boutique {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  padding: 22px 20px 38px;
+  background: var(--creme-boutique);
+  font-size: 14px;
+}
+
+.raccourcis-boutique button,
+.raccourcis-boutique a {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pied-boutique {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px clamp(20px, 5vw, 72px);
+  background: var(--encre-boutique);
+  color: var(--creme-boutique);
+  font-size: 13px;
+}
+
+.panneau-boutique {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 560px);
+  height: 100svh;
+  max-height: 100svh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--papier-boutique);
+  color: var(--encre-boutique);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.panneau-boutique::backdrop { background: #4d2f2f; opacity: 0.48; /* slop-ok : voile de dialogue */ }
+
+.panneau-entete {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 28px 26px 20px;
+  background: var(--papier-boutique);
+}
+
+.panneau-entete h2 { font-size: clamp(32px, 7vw, 44px); }
+
+.fermer-panneau {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--encre-boutique); /* slop-ok : action de fermeture */
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fermer-panneau:hover { background: var(--encre-boutique); color: var(--creme-boutique) !important; }
+.panneau-contenu { padding: 0 26px 32px; }
+
+.liens-menu {
+  display: grid;
+  align-content: start;
+  padding-top: 4px;
+}
+
+.liens-menu button,
+.liens-menu a {
+  display: block;
+  padding: 18px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.liens-menu button:hover,
+.liens-menu a:hover { color: var(--orange); }
+
+.histoire-boutique { display: grid; gap: 18px; }
+.histoire-boutique > img { width: 100%; max-height: 310px; object-fit: cover; object-position: center 40%; }
+.histoire-boutique h3 { font-size: 28px; }
+.histoire-boutique p { max-width: 38ch; }
+.histoire-boutique .ajouter-panier { justify-content: center; margin-top: 8px; }
+
+.faq-boutique { display: grid; gap: 4px; }
+.faq-boutique details { padding: 15px 0; }
+.faq-boutique summary { font-size: 17px; font-weight: 700; cursor: pointer; }
+.faq-boutique details p,
+.faq-boutique details a { display: block; margin-top: 10px; line-height: 1.5; }
+
+.resume-latte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 20px;
+}
+
+.resume-latte img { width: 76px; height: 76px; object-fit: contain; }
+.resume-latte div { display: grid; gap: 4px; }
+.resume-latte strong { font-size: 18px; }
+.resume-latte span { font-size: 14px; }
+.details-latte h3 { margin: 12px 0 8px; font-size: 23px; }
+.details-latte > p { line-height: 1.5; }
+.details-latte dl { display: grid; gap: 14px; margin: 24px 0; }
+.details-latte dl div { display: grid; gap: 4px; }
+.details-latte dt { font-weight: 700; }
+.details-latte dd { margin: 0; }
+.details-latte .note-lait { font-size: 14px; }
+
+.barre-panier {
+  position: fixed;
+  z-index: 3;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: var(--papier-boutique);
+  box-shadow: 0 -8px 26px #4d2f2f20;
+}
+
+.barre-panier p { display: grid; gap: 2px; font-size: 13px; }
+.barre-panier strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.bouton-panier-bas { min-height: 46px; }
+
+.boutique :focus-visible { outline: 3px solid var(--encre-boutique); outline-offset: 3px; }
+.boutique a:focus-visible { border-radius: 3px; }
+
+@media (max-width: 760px) {
+  .boutique { padding-bottom: 0; }
+  .entete-boutique { padding: 10px 18px; }
+  .bouton-panier { min-height: 42px; gap: 8px; padding: 5px 7px 5px 12px; font-size: 13px; }
+  .nombre-panier { width: 28px; height: 28px; }
+  .produit {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding: 0 18px 24px;
+  }
+  .image-produit { order: 0; min-height: clamp(250px, 43svh, 390px); }
+  .gobelet-produit { width: min(100%, 470px); max-height: 42svh; }
+  .choix-lattes { order: 1; width: 100%; gap: 5px; }
+  .rail-lattes { max-width: calc(100vw - 104px); gap: 0; }
+  .vignette-latte { flex-basis: 54px; width: 54px; height: 58px; }
+  .vignette-latte img { width: 46px; height: 46px; }
+  .fleche-latte { flex-basis: 34px; width: 34px; height: 34px; }
+  .fiche-produit { order: 2; align-content: start; gap: 12px; width: min(100%, 560px); max-width: none; margin: 14px auto 0; padding: 0; }
+  .fiche-produit h1 { max-width: 14ch; font-size: clamp(38px, 10.5vw, 56px); }
+  .description-produit { max-width: 34ch; font-size: 17px; }
+  .achat-produit { gap: 8px; }
+  .quantite-produit { grid-template-columns: 38px 26px 38px; height: 48px; }
+  .ajouter-panier { min-height: 48px; padding: 0 14px; font-size: 14px; }
+  .livraison-courte { font-size: 12px; }
+  .raccourcis-boutique { gap: 6px 20px; padding: 16px 18px 32px; }
+  .pied-boutique { flex-direction: column; gap: 4px; padding: 18px 20px calc(22px + env(safe-area-inset-bottom)); }
+  .panneau-entete { padding: 20px 20px 16px; }
+  .panneau-contenu { padding: 0 20px 28px; }
+  .barre-panier { gap: 10px; }
+  .bouton-panier-bas { padding: 0 18px; font-size: 14px; }
+}
+
+@media (max-width: 380px) {
+  .entete-boutique { padding-inline: 14px; }
+  .produit { padding-inline: 14px; }
+  .bouton-panier span:nth-of-type(1) { display: none; }
+  .rail-lattes { max-width: calc(100vw - 92px); }
+  .vignette-latte { flex-basis: 48px; width: 48px; }
+  .vignette-latte img { width: 42px; height: 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boutique *,
+  .boutique *::before,
+  .boutique *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

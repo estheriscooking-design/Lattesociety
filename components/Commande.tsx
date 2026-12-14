@@ -194,7 +194,7 @@ export default function Commande({
         <>
           <div className="feuille-corps">
             {panier.length === 0 && (
-              <p>Votre commande est vide. Ajoutez un latté avec le bouton +.</p>
+              <p>Votre commande est vide. Choisissez un latté sur la carte pour l’ajouter.</p>
             )}
             <ul className="lignes">
               {panier.map((l) => {
