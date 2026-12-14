@@ -10,6 +10,12 @@ export async function POST(req: Request) {
   if (typeof prete === "string") return Response.json({ erreur: prete }, { status: 400 });
   const plein = await refusTournee(prete);
   if (plein) return Response.json({ erreur: plein }, { status: 409 });
+  if (!fedapayActif() && process.env.NODE_ENV === "production") {
+    return Response.json(
+      { erreur: "Le paiement en ligne est momentanément indisponible. Réessayez plus tard." },
+      { status: 503 },
+    );
+  }
   const commande = await appliquerCarte(prete);
   if (commande.groupe?.perso?.logo) {
     const refus = await enregistrerLogo(commande.id, (corps as { logo: string }).logo);

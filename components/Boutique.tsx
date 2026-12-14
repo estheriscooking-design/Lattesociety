@@ -171,7 +171,7 @@ export default function Boutique() {
               alt={`${actif.nom}, latté glacé préparé par Esther`}
               width={720}
               height={720}
-              priority
+              preload
               sizes="(max-width: 760px) 88vw, 48vw"
             />
           </div>
