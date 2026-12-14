@@ -52,7 +52,6 @@ export default function Boutique() {
   const [suivi, setSuivi] = useState<string | null>(null);
   const [derniere, setDerniere] = useState<Ligne[]>([]);
   const panneauRef = useRef<HTMLDialogElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
   const glisse = useRef<{ x: number; id: number; dx: number } | null>(null);
   const [sens, setSens] = useState(1);
 
@@ -135,32 +134,6 @@ export default function Boutique() {
     return () => window.removeEventListener("keydown", touche);
   }, [panneau, ouvert, compose, pas]);
 
-  // Sur téléphone, le gobelet suit l'inclinaison de l'appareil (Android ; iPhone demande une permission, on s'en passe).
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let image = 0;
-    const borne = (v: number) => Math.max(-1, Math.min(1, v));
-    const incliner = (e: DeviceOrientationEvent) => {
-      if (e.gamma == null || e.beta == null) return;
-      const { gamma, beta } = e;
-      cancelAnimationFrame(image);
-      image = requestAnimationFrame(() => {
-        sceneRef.current?.style.setProperty("--nx", borne(gamma / 25).toFixed(3));
-        sceneRef.current?.style.setProperty("--ny", borne((beta - 45) / 25).toFixed(3));
-      });
-    };
-    window.addEventListener("deviceorientation", incliner);
-    return () => {
-      cancelAnimationFrame(image);
-      window.removeEventListener("deviceorientation", incliner);
-    };
-  }, []);
-
-  const pencher = (nx: number, ny: number) => {
-    sceneRef.current?.style.setProperty("--nx", nx.toFixed(3));
-    sceneRef.current?.style.setProperty("--ny", ny.toFixed(3));
-  };
-
   const debutGlisse = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     glisse.current = { x: e.clientX, id: e.pointerId, dx: 0 };
@@ -173,11 +146,7 @@ export default function Boutique() {
     if (g && g.id === e.pointerId) {
       g.dx = e.clientX - g.x;
       e.currentTarget.style.setProperty("--glisse", `${g.dx}px`);
-      return;
     }
-    if (e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    pencher(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
   };
 
   const finGlisse = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -258,14 +227,12 @@ export default function Boutique() {
       <main id="haut" className="boutique-principale">
         <section className="produit" aria-labelledby="nom-latte">
           <div
-            ref={sceneRef}
             className="image-produit"
             style={{ "--sens": sens } as React.CSSProperties}
             onPointerDown={debutGlisse}
             onPointerMove={bouge}
             onPointerUp={finGlisse}
             onPointerCancel={finGlisse}
-            onPointerLeave={(e) => { if (e.pointerType === "mouse" && !glisse.current) pencher(0, 0); }}
             onDragStart={(e) => e.preventDefault()}
           >
             {/* Tous les gobelets restent montés : changer de latté ne recharge rien, il n'y a plus de blanc. */}
@@ -281,7 +248,7 @@ export default function Boutique() {
                     height={DIMENSIONS[g.nom] ?? 400}
                     sizes="(max-width: 760px) 26vw, 13vw"
                     loading="eager"
-                    style={{ "--x": `${g.x}%`, "--y": `${g.y}%`, "--l": `${g.l}%`, "--r": `${g.r}deg`, "--d": `${n * 70}ms`, "--p": `${12 + (n % 3) * 12}px` } as React.CSSProperties}
+                    style={{ "--x": `${g.x}%`, "--y": `${g.y}%`, "--l": `${g.l}%`, "--r": `${g.r}deg`, "--d": `${n * 70}ms` } as React.CSSProperties}
                   />
                 ))}
                 <Image

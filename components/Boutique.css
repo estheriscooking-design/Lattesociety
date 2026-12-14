@@ -158,9 +158,6 @@
   width: min(100%, 620px, calc(100svh - 320px));
   aspect-ratio: 1;
   margin: 0 auto;
-  /* --nx et --ny vont de -1 à 1 : position de la souris ou inclinaison du téléphone. */
-  --nx: 0;
-  --ny: 0;
   --glisse: 0px;
   touch-action: pan-y;
   cursor: grab;
@@ -206,36 +203,27 @@
   rotate: -7deg;
   filter: drop-shadow(0 26px 22px #4d2f2f33);
   scale: 0.94;
-  /* Le gobelet penche vers la souris : c'est ce qui donne l'effet 3D. */
-  transform: perspective(1100px) rotateY(calc(var(--nx) * 16deg)) rotateX(calc(var(--ny) * -11deg));
-  transition: scale 420ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: scale 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .scene-active .gobelet-produit { scale: 1; }
 
-/* Chaque ingrédient bouge plus ou moins selon sa profondeur (--p) : le relief vient de cet écart. */
 .ingredient-flottant {
   position: absolute;
-  left: calc(var(--x) + var(--nx) * var(--p, 16px));
-  top: calc(var(--y) + var(--ny) * var(--p, 16px));
+  left: var(--x);
+  top: var(--y);
   width: var(--l);
   height: auto;
   rotate: var(--r);
   filter: drop-shadow(0 14px 12px #4d2f2f2b);
   opacity: 0;
   translate: 0 14px;
-  transition: opacity 320ms ease var(--d), translate 520ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d), left 420ms cubic-bezier(0.2, 0.8, 0.2, 1), top 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 320ms ease var(--d), translate 520ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d);
 }
 
 .scene-active .ingredient-flottant {
   opacity: 1;
   translate: 0 0;
-  animation: flotte 5.5s ease-in-out calc(600ms + var(--d)) infinite alternate;
-}
-
-@keyframes flotte {
-  from { transform: translateY(0); }
-  to { transform: translateY(-10px); }
 }
 
 .badge-esther {
@@ -745,7 +733,6 @@
 @media (prefers-reduced-motion: reduce) {
   .scene-active .ingredient-flottant,
   .badge-texte { animation: none; }
-  .image-produit { --nx: 0 !important; --ny: 0 !important; }
   .scene-active { animation: none; }
 }
 
