@@ -10,6 +10,8 @@ import {
   LAITS,
   LATTES,
   LIVRAISON,
+  HORAIRES_TEXTE,
+  DELAI,
   MAX_DESSUS,
   MAX_SIROPS,
   SIROPS,
@@ -237,8 +239,12 @@ export default function Boutique() {
       </main>
 
       <footer className="pied-boutique">
-        <p>The Latte Society · Cotonou</p>
-        <p>Préparé à la commande par Esther</p>
+        <div><p>The Latte Society · Cotonou</p><p>Préparé à la commande par Esther</p></div>
+        <nav aria-label="Réseaux sociaux">
+          <a href="https://www.instagram.com/esther_is_cooking/" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.tiktok.com/@esther__tito" rel="noopener noreferrer">TikTok</a>
+        </nav>
+        <p>© The Latte Society</p>
       </footer>
 
       {panneau && (
@@ -267,13 +273,22 @@ export default function Boutique() {
             )}
             {panneau === "histoire" && (
               <div className="histoire-boutique">
-                <Image src="/photos/esther-2.jpg" alt="Les lattés glacés préparés par Esther" width={619} height={1100} sizes="(max-width: 700px) 90vw, 440px" />
+                <div className="histoire-photos">
+                  <Image src="/photos/esther-2.jpg" alt="Des lattés glacés préparés par Esther" width={619} height={1100} sizes="(max-width: 700px) 42vw, 210px" />
+                  <Image src="/photos/esther-3.jpg" alt="Les boissons de The Latte Society" width={619} height={1100} sizes="(max-width: 700px) 42vw, 210px" />
+                </div>
                 <h3>Des lattés préparés chez Esther.</h3>
-                <p>Chaque latté est préparé à la commande, puis livré glacé à votre porte à Cotonou et Abomey-Calavi.</p>
+                <p>The Latte Society est la carte de lattés glacés d’Esther. Chaque boisson est préparée à la commande, puis livrée à Cotonou et à Abomey-Calavi.</p>
+                <p>Choisissez votre recette, la quantité et le créneau de livraison. Les frais s’affichent selon votre quartier avant le paiement.</p>
                 <button type="button" className="ajouter-panier" onClick={() => panneauRef.current?.close()}>Voir la carte</button>
               </div>
             )}
-            {panneau === "ingredients" && <DetailsLatte latte={actif} />}
+            {panneau === "ingredients" && (
+              <DetailsLatte
+                latte={actif}
+                onAjouter={() => { ajouterActif(); panneauRef.current?.close(); }}
+              />
+            )}
             {panneau === "faq" && (
               <div className="faq-boutique">
                 <details>
@@ -282,7 +297,11 @@ export default function Boutique() {
                 </details>
                 <details>
                   <summary>Quand arrive ma commande ?</summary>
-                  <p>Choisissez un créneau disponible pendant la commande. Le délai dépend de votre quartier et de la tournée.</p>
+                  <p>Choisissez un créneau disponible pendant la commande. Esther livre {HORAIRES_TEXTE}; comptez au moins {DELAI} minutes entre votre commande et la livraison.</p>
+                </details>
+                <details>
+                  <summary>Combien coûte la livraison ?</summary>
+                  <p>Les frais dépendent du quartier, de {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)}. Le prix exact apparaît dans le panier avant le paiement.</p>
                 </details>
                 <details>
                   <summary>Quels moyens de paiement acceptez-vous ?</summary>
@@ -296,6 +315,10 @@ export default function Boutique() {
                   <summary>Comment commander pour un groupe ?</summary>
                   <p>Les commandes de dix lattés ou plus passent par la page dédiée.</p>
                   <Link href="/groupes" onClick={() => setPanneau(null)}>Commander pour un groupe</Link>
+                </details>
+                <details>
+                  <summary>Comment suivre ma commande ?</summary>
+                  <p>Après le paiement, vous recevez un lien de suivi. La page indique quand Esther prépare la commande et quand le livreur part.</p>
                 </details>
               </div>
             )}
@@ -321,20 +344,25 @@ export default function Boutique() {
   );
 }
 
-function DetailsLatte({ latte }: { latte: Latte }) {
+function DetailsLatte({ latte, onAjouter }: { latte: Latte; onAjouter: () => void }) {
   return (
     <div className="details-latte">
       <div className="resume-latte">
         <Image src={`/lattes/${latte.id}.png`} alt="" width={140} height={140} sizes="72px" />
         <div><strong>{latte.nom}</strong><span>{CONTENANCE}</span></div>
       </div>
-      <h3>À propos</h3>
+      <h3>La recette</h3>
       <p>{latte.texte}</p>
       <dl>
+        <div><dt>Format</dt><dd>{CONTENANCE}</dd></div>
         <div><dt>Caféine</dt><dd>{latte.cafe}</dd></div>
         <div><dt>Allergènes</dt><dd>{latte.allergenes.join(", ")}</dd></div>
       </dl>
       <p className="note-lait">Le lait classique est utilisé par défaut. Le lait d’avoine se choisit dans le panier.</p>
+      <button type="button" className="ajouter-panier bouton-details" onClick={onAjouter}>
+        <span>{latte.libre ? "Composer mon latté" : "Ajouter au panier"}</span>
+        {!latte.libre && <strong>{fcfa(latte.prix)}</strong>}
+      </button>
     </div>
   );
 }
@@ -419,6 +447,7 @@ function titrePanneau(panneau: Exclude<Panneau, null>, nom: string) {
   if (panneau === "menu") return "Menu";
   if (panneau === "histoire") return "Notre histoire";
   if (panneau === "faq") return "Questions fréquentes";
+  if (panneau === "ingredients") return "Ingrédients et allergènes";
   return nom;
 }
 

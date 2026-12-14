@@ -190,6 +190,28 @@ export default function Commande({
         </button>
       </div>
 
+      <nav className="etapes-commande" aria-label="Étapes de commande">
+        {([
+          ["panier", "Panier"],
+          ["livraison", "Livraison"],
+          ["recap", "Récapitulatif"],
+        ] as const).map(([id, titre], index) => {
+          const active = ["panier", "livraison", "recap"].indexOf(etape);
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-current={etape === id ? "step" : undefined}
+              className={index < active ? "etape-commande faite" : index === active ? "etape-commande active" : "etape-commande"}
+              disabled={index >= active}
+              onClick={() => setEtape(id)}
+            >
+              <span>{index + 1}</span>{titre}
+            </button>
+          );
+        })}
+      </nav>
+
       {etape === "panier" && (
         <>
           <div className="feuille-corps">
