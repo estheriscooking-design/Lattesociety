@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./Boutique.css";
@@ -25,6 +26,9 @@ import {
   type Ligne,
   type Option,
 } from "@/lib/carte";
+
+// Le gobelet 3D ne se charge que dans le navigateur ; la photo reste affichée en attendant.
+const Gobelet3D = dynamic(() => import("./Gobelet3D"), { ssr: false });
 
 const CLE = "latte-society-panier-2";
 
@@ -55,6 +59,8 @@ export default function Boutique() {
   const sceneRef = useRef<HTMLDivElement>(null);
   const glisse = useRef<{ x: number; id: number; dx: number } | null>(null);
   const [sens, setSens] = useState(1);
+  const [pret3d, setPret3d] = useState(false);
+  const quandPret = useCallback(() => setPret3d(true), []);
 
   useEffect(() => {
     try {
@@ -259,7 +265,7 @@ export default function Boutique() {
         <section className="produit" aria-labelledby="nom-latte">
           <div
             ref={sceneRef}
-            className="image-produit"
+            className={pret3d ? "image-produit avec-3d" : "image-produit"}
             style={{ "--sens": sens } as React.CSSProperties}
             onPointerDown={debutGlisse}
             onPointerMove={bouge}
@@ -296,6 +302,7 @@ export default function Boutique() {
                 />
               </div>
             ))}
+            <Gobelet3D haut={actif.haut} bas={actif.bas} sens={sens} onPret={quandPret} />
             <BadgeEsther />
           </div>
 

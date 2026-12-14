@@ -213,6 +213,31 @@
 
 .scene-active .gobelet-produit { scale: 1; }
 
+/* Le gobelet 3D se pose à la place de la photo, au centre, au-dessus des ingrédients. */
+/* On le tourne au doigt sur l'horizontale ; le défilement vertical de la page reste libre. */
+.gobelet-3d {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: 62%;
+  height: 96%;
+  translate: -50% -50%;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  filter: drop-shadow(0 26px 22px #4d2f2f30);
+}
+.gobelet-3d.pret { opacity: 1; }
+.gobelet-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.gobelet-3d.tenu canvas { cursor: grabbing; }
+.avec-3d .gobelet-produit { visibility: hidden; }
+
 /* Chaque ingrédient bouge plus ou moins selon sa profondeur (--p) : le relief vient de cet écart. */
 .ingredient-flottant {
   position: absolute;
