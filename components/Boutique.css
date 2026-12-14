@@ -450,7 +450,10 @@
   color: var(--encre-boutique);
   overflow: auto;
   overscroll-behavior: contain;
+  animation: panneau-entre 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+@keyframes panneau-entre { from { transform: translateX(40px); opacity: 0; } }
 
 .panneau-boutique::backdrop { background: #4d2f2f; opacity: 0.48; /* slop-ok : voile de dialogue */ }
 
@@ -466,7 +469,20 @@
   background: var(--papier-boutique);
 }
 
-.panneau-entete h2 { font-size: clamp(32px, 7vw, 44px); }
+.panneau-entete h2 { margin-right: auto; font-size: clamp(44px, 11vw, 68px); line-height: 0.9; }
+.pastille-titre {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--teinte-latte, var(--encre-boutique));
+  color: var(--creme-boutique);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 
 .fermer-panneau {
   display: grid;
@@ -507,20 +523,82 @@
 .liens-menu button:hover,
 .liens-menu a:hover { color: var(--orange); }
 
-.histoire-boutique { display: grid; gap: 18px; }
-.histoire-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.histoire-photos img { width: 100%; height: 250px; object-fit: cover; object-position: center 42%; }
-.histoire-photos img:first-child { border-radius: 100px 100px 8px 8px; }
-.histoire-photos img:last-child { margin-top: 28px; border-radius: 8px 8px 100px 100px; }
-.histoire-boutique h3 { font-size: 28px; }
-.histoire-boutique p { max-width: 38ch; }
-.histoire-boutique .ajouter-panier { justify-content: center; margin-top: 8px; }
+/* Liste des lattés : vignette sur un carré de sa couleur, nom, prix, un filet entre chaque. */
+.liste-lattes { display: grid; margin: 0; padding: 0; list-style: none; }
+.liste-lattes li + li { border-top: 1px solid #4d2f2f26; } /* slop-ok : filets de la liste, voulus */
+.liste-lattes button {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vignette-liste {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 180ms ease;
+}
+.vignette-liste img { width: auto; height: 56px; object-fit: contain; }
+.nom-liste { display: grid; gap: 2px; font-size: 17px; font-weight: 700; }
+.nom-liste small { font-size: 12px; font-weight: 600; color: var(--orange); text-transform: uppercase; letter-spacing: 0.04em; }
+.prix-liste { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.liste-lattes button[aria-current] .nom-liste { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+@media (hover: hover) {
+  .liste-lattes button:hover .vignette-liste { transform: scale(1.06) rotate(-3deg); }
+}
 
-.faq-boutique { display: grid; gap: 4px; }
-.faq-boutique details { padding: 15px 0; }
-.faq-boutique summary { font-size: 17px; font-weight: 700; cursor: pointer; }
+.bouton-panneau { justify-content: center; width: 100%; margin-top: 18px; }
+
+.histoire-boutique { display: grid; gap: 16px; }
+.vitrine-histoire {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4%;
+  height: 240px;
+  padding: 26px 18px 18px;
+  border-radius: 28px;
+  background: var(--fond-latte, var(--creme-boutique));
+  overflow: hidden;
+}
+.vitrine-histoire img { width: auto; height: 92%; object-fit: contain; }
+.vitrine-histoire img:nth-child(2) { height: 100%; }
+.vitrine-histoire img:first-child { transform: rotate(-6deg); }
+.vitrine-histoire img:last-child { transform: rotate(6deg); }
+.histoire-boutique h3 { margin-top: 6px; font-size: 30px; }
+.histoire-boutique p { max-width: 42ch; line-height: 1.55; }
+
+/* Questions : un accordéon, un « + » qui tourne en « × », un filet entre chaque. */
+.faq-boutique { display: grid; }
+.faq-boutique details { border-bottom: 1px solid #4d2f2f26; } /* slop-ok : filets de l’accordéon */
+.faq-boutique details:first-child { border-top: 1px solid #4d2f2f26; } /* slop-ok */
+.faq-boutique summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  font-size: 17px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.faq-boutique summary::-webkit-details-marker { display: none; }
+.faq-boutique summary svg { flex: none; transition: transform 200ms ease; }
+.faq-boutique details[open] summary svg { transform: rotate(45deg); }
 .faq-boutique details p,
-.faq-boutique details a { display: block; margin-top: 10px; line-height: 1.5; }
+.faq-boutique details a { display: block; max-width: 46ch; margin: -4px 0 18px; line-height: 1.55; }
 
 .resume-latte {
   display: flex;
@@ -686,3 +764,107 @@
 .recu-total { padding-top: 10px; border-top: 1.5px dashed #4d2f2f59; /* slop-ok : pointillés de ticket */ font-size: 17px !important; font-weight: 700; }
 .recu-livraison { display: grid; gap: 4px; padding-top: 14px; border-top: 1.5px dashed #4d2f2f59; /* slop-ok : pointillés de ticket */ font-size: 13px; line-height: 1.45; }
 .recu-carte { font-size: 12px; text-align: center; }
+
+/* Panier et commande : mêmes grands titres et même bouton rond que les panneaux. */
+.boutique .feuille { background: var(--papier-boutique); }
+.boutique .feuille-tete { align-items: center; gap: 12px; padding: 26px 24px 18px; }
+.boutique .feuille-tete h2 { margin-right: auto; font-size: clamp(40px, 10vw, 60px); line-height: 0.9; }
+.boutique .feuille-corps { padding: 6px 24px 24px; }
+.boutique .feuille-pied { padding: 16px 24px 22px; background: var(--papier-boutique); box-shadow: 0 -12px 20px -16px #4d2f2f40; }
+
+.lignes-panier { display: grid; margin: 0; padding: 0; list-style: none; }
+.ligne-panier {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: start;
+  gap: 14px;
+  padding: 16px 0;
+}
+.ligne-panier + .ligne-panier { border-top: 1px solid #4d2f2f26; } /* slop-ok : filets du panier */
+.ligne-panier .ligne-texte { gap: 6px; font-size: 14px; }
+.ligne-panier .ligne-texte strong { font-size: 17px; }
+.ligne-panier .prix-liste { padding-top: 2px; }
+.actions-ligne { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+
+.compteur-doux {
+  grid-template-columns: 38px minmax(30px, auto) 38px;
+  height: 38px;
+  background: var(--fond-latte, var(--creme));
+  color: var(--encre-boutique);
+}
+.compteur-doux button:hover:not(:disabled) { background: var(--encre-boutique); color: var(--creme-boutique); }
+
+.retirer-ligne {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.retirer-ligne:hover { background: #4d2f2f14; color: var(--rouge, #a3260f); }
+
+.bouton-commander { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.bouton-commander svg { transition: transform 180ms ease; }
+@media (hover: hover) { .bouton-commander:hover svg { transform: translateX(3px); } }
+
+/* Formulaire de commande en blocs : contact, réception, paiement. */
+.bloc-commande { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; }
+.bloc-commande + .bloc-commande { padding-top: 26px; }
+.bloc-commande legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-variation-settings: "wdth" 72;
+  font-size: 24px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.deux-champs { display: grid; gap: 14px; }
+@media (min-width: 560px) { .deux-champs { grid-template-columns: 1fr 1fr; } }
+
+.mode-reception { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1.5px solid #4d2f2f40; /* slop-ok : choix entre deux modes */
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+.mode-choisi { border-color: var(--encre-boutique); background: var(--encre-boutique); color: var(--creme-boutique); }
+.mode:disabled { color: #4d2f2f80; cursor: not-allowed; }
+.mode small { padding: 2px 8px; border-radius: 999px; background: #4d2f2f14; font-size: 11px; font-weight: 600; }
+.note-paiement { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Sur ordinateur, le reçu se tient à droite, sur la couleur du premier latté. */
+.cote-recu { display: none; }
+
+@media (min-width: 900px) {
+  .boutique .feuille-large { width: min(1080px, 100%); }
+  .boutique .feuille-large[open] { display: grid; grid-template-columns: minmax(0, 1fr) 420px; overflow: hidden; }
+  .feuille-large .colonne-commande { overflow: auto; }
+  .feuille-large .recap-seul { display: none; }
+  .cote-recu {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 0;
+    padding: 34px 34px 40px;
+    overflow: auto;
+    transition: background-color 280ms ease;
+  }
+  .produit-recu { position: relative; z-index: 1; width: auto; height: 190px; margin-bottom: -26px; object-fit: contain; transform: rotate(-6deg); filter: drop-shadow(0 12px 14px #4d2f2f33); }
+  .cote-recu .recu { width: 100%; transform: rotate(1deg); }
+}

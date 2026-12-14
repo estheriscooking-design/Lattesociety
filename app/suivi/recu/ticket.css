@@ -1,0 +1,120 @@
+/* Le reçu : un ticket penché, scotché en haut, sur la couleur du latté. */
+.page-ticket {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 28px;
+  min-height: 100svh;
+  padding: clamp(56px, 9vh, 96px) 20px 64px;
+  overflow: hidden;
+  color: var(--brun);
+}
+
+.autour { position: absolute; width: clamp(80px, 13vw, 150px); height: auto; pointer-events: none; filter: drop-shadow(0 10px 12px #4d2f2f26); }
+.autour-1 { top: 6%; left: 7%; transform: rotate(-14deg); }
+.autour-2 { top: 12%; right: 8%; transform: rotate(22deg); }
+.autour-3 { top: 46%; left: 4%; transform: rotate(8deg); }
+.autour-4 { bottom: 14%; right: 5%; transform: rotate(-30deg); }
+.autour-5 { bottom: 6%; left: 12%; transform: rotate(12deg); }
+@media (max-width: 640px) {
+  .autour { width: 70px; }
+  .autour-3, .autour-5 { display: none; }
+}
+
+.ticket-cadre {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 380px);
+  transform: rotate(-2.5deg);
+  filter: drop-shadow(0 18px 24px #4d2f2f30);
+  animation: ticket-pose 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ticket {
+  --dent: 9px;
+  padding: 34px 28px 30px;
+  background: #fffdf7;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+  /* Les dents du haut et du bas, découpées dans le papier. */
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--dent) * 2) var(--dent) repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--dent) * 2) var(--dent) repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - var(--dent) * 2) no-repeat;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--dent) * 2) var(--dent) repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--dent) * 2) var(--dent) repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - var(--dent) * 2) no-repeat;
+}
+@keyframes ticket-pose { from { transform: translateY(-24px) rotate(-6deg); opacity: 0; } }
+
+/* Le scotch est hors du masque : il est porté par la page, pas par le papier. */
+.scotch {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  z-index: 2;
+  width: 120px;
+  height: 34px;
+  background: #f4ead2c4;
+  transform: translateX(-50%) rotate(3deg);
+}
+
+.ticket-tete { display: grid; justify-items: center; gap: 2px; margin-top: 18px; text-align: center; }
+.ticket-tete img { width: 170px; height: auto; margin-bottom: 8px; }
+.ticket-tete p { margin: 0; text-transform: uppercase; letter-spacing: 0.06em; }
+.ticket-titre {
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-variation-settings: "wdth" 72;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.02em !important;
+}
+
+.ticket hr { margin: 16px 0; border: 0; border-top: 1.5px dashed #4d2f2f66; /* slop-ok : pointillés du ticket de caisse */ }
+
+.ticket-lignes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ticket-lignes li { display: grid; gap: 1px; }
+.ticket-lignes li span { font-weight: 700; text-transform: uppercase; }
+.ticket-lignes small { font-size: 12px; color: #6b4a44; }
+
+.ticket-totaux { display: grid; gap: 6px; margin: 0; }
+.ticket-totaux div,
+.ticket-total { display: flex; justify-content: space-between; gap: 16px; margin: 0; }
+.ticket-totaux dt { text-transform: uppercase; }
+.ticket-totaux dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ticket-total { align-items: baseline; }
+.ticket-total span { font-size: 20px; font-weight: 800; text-transform: uppercase; }
+.ticket-total strong { font-size: 26px; font-variant-numeric: tabular-nums; }
+
+.ticket-merci { display: grid; justify-items: center; gap: 4px; margin: 10px 0 18px; text-align: center; }
+.ticket-merci svg { color: var(--orange); }
+.ticket-merci p {
+  margin: 4px 0 0;
+  font-family: var(--police-titre), system-ui, sans-serif;
+  font-variation-settings: "wdth" 72;
+  font-size: 30px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.ticket-merci small { font-size: 12px; }
+
+.code-barres { display: flex; justify-content: center; gap: 2px; height: 52px; }
+.code-barres span { display: block; height: 100%; background: var(--brun); }
+.ticket-numero { margin: 6px 0 0; text-align: center; letter-spacing: 0.3em; font-size: 12px; }
+
+.ticket-actions { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; }
+.ticket-actions a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.ticket-vide, .ticket-attente { position: relative; z-index: 1; display: grid; gap: 12px; max-width: 34ch; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { .ticket-cadre { animation: none; } }
+
+/* À l'impression, il ne reste que le ticket, droit. */
+@media print {
+  .page-ticket { min-height: 0; padding: 0; background: #fff !important; }
+  .autour, .ticket-actions, .scotch { display: none; }
+  .ticket-cadre { transform: none; filter: none; animation: none; }
+}

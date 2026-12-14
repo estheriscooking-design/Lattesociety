@@ -26,7 +26,7 @@ import {
 
 const CLE = "latte-society-panier-2";
 
-type Panneau = "menu" | "histoire" | "faq" | "ingredients" | null;
+type Panneau = "menu" | "lattes" | "histoire" | "faq" | "ingredients" | null;
 
 // Les ingrédients qui flottent autour du gobelet : position (x, y) et largeur (l) en % de la scène, rotation en degrés.
 type Flottant = { nom: string; x: number; y: number; l: number; r: number };
@@ -211,7 +211,7 @@ export default function Boutique() {
           <Image src="/logo/script-brun.png" alt="Esther is cooking" width={600} height={357} priority />
         </a>
         <nav className="nav-entete" aria-label="Rubriques">
-          <a href="#haut">Lattés</a>
+          <button type="button" onClick={() => setPanneau("lattes")}>Lattés</button>
           <button type="button" onClick={() => setPanneau("histoire")}>Notre histoire</button>
           <button type="button" onClick={() => setPanneau("faq")}>Questions</button>
         </nav>
@@ -341,6 +341,7 @@ export default function Boutique() {
         >
           <div className="panneau-entete">
             <h2 id="titre-panneau">{titrePanneau(panneau, actif.nom)}</h2>
+            {panneau === "lattes" && <span className="pastille-titre" aria-label={`${LATTES.length} lattés`}>{LATTES.length}</span>}
             <button type="button" className="fermer-panneau" aria-label="Fermer" onClick={() => panneauRef.current?.close()}>
               <IconeFermer />
             </button>
@@ -348,7 +349,7 @@ export default function Boutique() {
           <div className="panneau-contenu">
             {panneau === "menu" && (
               <nav className="liens-menu" aria-label="Menu principal">
-                <button type="button" onClick={() => panneauRef.current?.close()}>La carte</button>
+                <button type="button" onClick={() => setPanneau("lattes")}>Les lattés</button>
                 <button type="button" onClick={() => setPanneau("histoire")}>L’histoire d’Esther</button>
                 <button type="button" onClick={() => setPanneau("faq")}>Questions fréquentes</button>
                 <button type="button" onClick={ouvrirCommande}>Mon panier ({nombre})</button>
@@ -356,16 +357,40 @@ export default function Boutique() {
                 <button type="button" onClick={offrirActif}>Offrir ce latté</button>
               </nav>
             )}
+            {panneau === "lattes" && (
+              <ul className="liste-lattes">
+                {LATTES.map((l, index) => (
+                  <li key={l.id}>
+                    <button
+                      type="button"
+                      aria-current={index === latte ? "true" : undefined}
+                      onClick={() => { choisir(index); panneauRef.current?.close(); }}
+                    >
+                      <span className="vignette-liste" style={{ background: l.fond }}>
+                        <Image src={`/lattes/photo/${l.id}.webp`} alt="" width={GOBELET[l.id] ?? 440} height={760} sizes="44px" />
+                      </span>
+                      <span className="nom-liste">
+                        {l.nom}
+                        {l.mois && <small>{l.mois}</small>}
+                      </span>
+                      <span className="prix-liste">{fcfa(l.prix)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {panneau === "histoire" && (
               <div className="histoire-boutique">
-                <div className="histoire-photos">
-                  <Image src="/photos/esther-2.jpg" alt="Des lattés glacés préparés par Esther" width={619} height={1100} sizes="(max-width: 700px) 42vw, 210px" />
-                  <Image src="/photos/esther-3.jpg" alt="Les boissons de The Latte Society" width={619} height={1100} sizes="(max-width: 700px) 42vw, 210px" />
+                {/* Trois gobelets posés sur un bloc de couleur, comme une vitrine. */}
+                <div className="vitrine-histoire" aria-hidden="true">
+                  {["ube", "brown-sugar-shaken-espresso", "matcha"].map((id) => (
+                    <Image key={id} src={`/lattes/photo/${id}.webp`} alt="" width={GOBELET[id] ?? 440} height={760} sizes="(max-width: 700px) 30vw, 150px" />
+                  ))}
                 </div>
-                <h3>Des lattés préparés chez Esther.</h3>
-                <p>The Latte Society est la carte de lattés glacés d’Esther. Chaque boisson est préparée à la commande, puis livrée à Cotonou et à Abomey-Calavi.</p>
-                <p>Choisissez votre recette, la quantité et le créneau de livraison. Les frais s’affichent selon votre quartier avant le paiement.</p>
-                <button type="button" className="ajouter-panier" onClick={() => panneauRef.current?.close()}>Voir la carte</button>
+                <h3>Des lattés faits à la main, à Cotonou.</h3>
+                <p>The Latte Society, c’est la carte de lattés glacés d’Esther. Chaque boisson est préparée au moment de la commande : ube, banana bread, spéculoos, matcha, ou le latté que vous composez.</p>
+                <p>Vous choisissez votre latté, Esther le prépare, et il arrive frais chez vous à Cotonou ou à Abomey-Calavi.</p>
+                <button type="button" className="ajouter-panier bouton-panneau" onClick={() => setPanneau("lattes")}>Découvrir les lattés</button>
               </div>
             )}
             {panneau === "ingredients" && (
@@ -377,34 +402,35 @@ export default function Boutique() {
             {panneau === "faq" && (
               <div className="faq-boutique">
                 <details>
-                  <summary>Où livrez-vous ?</summary>
+                  <summary>Où livrez-vous ?<IconePlus /></summary>
                   <p>À Cotonou et à Abomey-Calavi. Les frais varient selon le quartier, de {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)}.</p>
                 </details>
                 <details>
-                  <summary>Quand arrive ma commande ?</summary>
+                  <summary>Quand arrive ma commande ?<IconePlus /></summary>
                   <p>Choisissez un créneau disponible pendant la commande. Esther livre {HORAIRES_TEXTE}; comptez au moins {DELAI} minutes entre votre commande et la livraison.</p>
                 </details>
                 <details>
-                  <summary>Combien coûte la livraison ?</summary>
+                  <summary>Combien coûte la livraison ?<IconePlus /></summary>
                   <p>Les frais dépendent du quartier, de {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)}. Le prix exact apparaît dans le panier avant le paiement.</p>
                 </details>
                 <details>
-                  <summary>Quels moyens de paiement acceptez-vous ?</summary>
+                  <summary>Quels moyens de paiement acceptez-vous ?<IconePlus /></summary>
                   <p>Le paiement se fait en ligne par Mobile Money MTN ou Moov, au moment de commander.</p>
                 </details>
                 <details>
-                  <summary>Quel lait puis-je choisir ?</summary>
+                  <summary>Quel lait puis-je choisir ?<IconePlus /></summary>
                   <p>Le lait classique est inclus. Vous pouvez choisir le lait d’avoine dans votre panier pour {fcfa(LAITS.find((l) => l.prix)?.prix ?? 0)} de plus.</p>
                 </details>
                 <details>
-                  <summary>Comment commander pour un groupe ?</summary>
+                  <summary>Comment commander pour un groupe ?<IconePlus /></summary>
                   <p>Les commandes de dix lattés ou plus passent par la page dédiée.</p>
                   <Link href="/groupes" onClick={() => setPanneau(null)}>Commander pour un groupe</Link>
                 </details>
                 <details>
-                  <summary>Comment suivre ma commande ?</summary>
+                  <summary>Comment suivre ma commande ?<IconePlus /></summary>
                   <p>Après le paiement, vous recevez un lien de suivi. La page indique quand Esther prépare la commande et quand le livreur part.</p>
                 </details>
+                <button type="button" className="ajouter-panier bouton-panneau" onClick={() => setPanneau("lattes")}>Voir les lattés</button>
               </div>
             )}
           </div>
@@ -549,7 +575,8 @@ function BadgeEsther() {
 function titrePanneau(panneau: Exclude<Panneau, null>, nom: string) {
   if (panneau === "menu") return "Menu";
   if (panneau === "histoire") return "Notre histoire";
-  if (panneau === "faq") return "Questions fréquentes";
+  if (panneau === "faq") return "Questions";
+  if (panneau === "lattes") return "Lattés";
   if (panneau === "ingredients") return "Ingrédients et allergènes";
   return nom;
 }

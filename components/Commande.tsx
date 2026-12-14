@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Tournees from "@/components/Tournees";
 import {
@@ -170,337 +171,366 @@ export default function Commande({
       return p.map((l) => (l.cle === cle ? nouvelle : l));
     });
 
+  const gobelets = panier.reduce((n, l) => n + l.quantite, 0);
+  const large = etape !== "panier"; // sur ordinateur, le reçu se tient à côté du formulaire
+  const premier = LATTES.find((x) => x.id === panier[0]?.latte);
+  const recu = (
+    <Recu
+      panier={panier}
+      total={total}
+      frais={frais}
+      quartier={f.quartier}
+      remise={remise}
+      final={etape === "recap"}
+      livraison={
+        etape === "recap" ? (
+          <div className="recu-livraison">
+            <p>
+              {f.cadeau ? `Pour ${f.pourNom}, de la part de ${f.nom}.` : `Pour ${f.nom}.`}{" "}
+              {jourEnClair(f.jour)}, vers {heureEnClair(f.heure)}.
+            </p>
+            <p>{f.lieu}</p>
+            {f.cadeau && f.mot && <p className="mot">« {f.mot} »</p>}
+          </div>
+        ) : null
+      }
+      carte={
+        etape === "recap" && carte && remise === 0 ? (
+          <p className="recu-carte">
+            Carte de la Society : {carte.tampons} latté{carte.tampons > 1 ? "s" : ""} sur {carte.sur}. Le dixième est offert.
+          </p>
+        ) : null
+      }
+    />
+  );
+
   return (
     <dialog
       ref={boite}
-      className="feuille feuille-cote"
+      className={large ? "feuille feuille-cote feuille-large" : "feuille feuille-cote"}
       onClose={onFermer}
       aria-labelledby="commande-titre"
     >
-      <div className="feuille-tete">
-        <h2 id="commande-titre">
-          {etape === "panier"
-            ? "Votre commande"
-            : etape === "livraison"
-              ? "La livraison"
-              : "Récapitulatif"}
-        </h2>
-        <button type="button" className="lien" onClick={onFermer}>
-          Fermer
-        </button>
-      </div>
+      <div className="colonne-commande">
+        <div className="feuille-tete">
+          <h2 id="commande-titre">
+            {etape === "panier" ? "Mon panier" : etape === "livraison" ? "Commander" : "Récapitulatif"}
+          </h2>
+          {etape === "panier" && gobelets > 0 && (
+            <span className="pastille-titre" aria-label={`${gobelets} lattés`}>{gobelets}</span>
+          )}
+          <button type="button" className="fermer-panneau" aria-label="Fermer" onClick={onFermer}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
 
-      <nav className="etapes-commande" aria-label="Étapes de commande">
-        {([
-          ["panier", "Panier"],
-          ["livraison", "Livraison"],
-          ["recap", "Récapitulatif"],
-        ] as const).map(([id, titre], index) => {
-          const active = ["panier", "livraison", "recap"].indexOf(etape);
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-current={etape === id ? "step" : undefined}
-              className={index < active ? "etape-commande faite" : index === active ? "etape-commande active" : "etape-commande"}
-              disabled={index >= active}
-              onClick={() => setEtape(id)}
-            >
-              <span>{index + 1}</span>{titre}
-            </button>
-          );
-        })}
-      </nav>
+        {etape !== "panier" && (
+          <nav className="etapes-commande" aria-label="Étapes de commande">
+            {([
+              ["panier", "Panier"],
+              ["livraison", "Livraison"],
+              ["recap", "Récapitulatif"],
+            ] as const).map(([id, titre], index) => {
+              const active = ["panier", "livraison", "recap"].indexOf(etape);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={etape === id ? "step" : undefined}
+                  className={index < active ? "etape-commande faite" : index === active ? "etape-commande active" : "etape-commande"}
+                  disabled={index >= active}
+                  onClick={() => setEtape(id)}
+                >
+                  <span>{index + 1}</span>{titre}
+                </button>
+              );
+            })}
+          </nav>
+        )}
 
-      {etape === "panier" && (
-        <>
-          <div className="feuille-corps">
-            {panier.length === 0 && (
-              <p>Votre commande est vide. Choisissez un latté sur la carte pour l’ajouter.</p>
-            )}
-            <ul className="lignes">
-              {panier.map((l) => {
-                const latte = LATTES.find((x) => x.id === l.latte);
-                if (!latte) return null;
-                return (
-                  <li key={l.cle} className="ligne">
-                    <span
-                      className="ligne-couleur"
-                      style={{ background: latte.teinte }}
-                      aria-hidden="true"
-                    />
-                    <div className="ligne-texte">
-                      <strong>{latte.nom}</strong>
-                      {detailLigne(l, false) && (
-                        <span>{detailLigne(l, false)}</span>
-                      )}
-                      <span>{fcfa(prixLigne(l))}</span>
-                      <span
-                        className="laits"
-                        role="group"
-                        aria-label={`Lait du ${latte.nom}`}
-                      >
-                        {LAITS.map((o) => (
-                          <button
-                            key={o.id}
-                            type="button"
-                            className={
-                              l.lait === o.id ? "lait lait-choisi" : "lait"
-                            }
-                            aria-pressed={l.lait === o.id}
-                            onClick={() => changerLait(l.cle, o.id)}
-                          >
-                            {o.nom}
-                            {o.prix ? `, + ${fcfa(o.prix)}` : ""}
-                          </button>
-                        ))}
+        {etape === "panier" && (
+          <>
+            <div className="feuille-corps">
+              {panier.length === 0 && (
+                <p>Votre panier est vide. Choisissez un latté pour l’ajouter.</p>
+              )}
+              <ul className="lignes-panier">
+                {panier.map((l) => {
+                  const latte = LATTES.find((x) => x.id === l.latte);
+                  if (!latte) return null;
+                  return (
+                    <li key={l.cle} className="ligne-panier">
+                      <span className="vignette-liste" style={{ background: latte.fond }}>
+                        <Image src={`/lattes/photo/${latte.id}.webp`} alt="" width={440} height={760} sizes="44px" />
                       </span>
-                    </div>
-                    <div className="compteur">
-                      <button
-                        type="button"
-                        aria-label={`Un ${latte.nom} de moins`}
-                        onClick={() => changer(l.cle, -1)}
-                      >
-                        −
-                      </button>
-                      <output>{l.quantite}</output>
-                      <button
-                        type="button"
-                        aria-label={`Un ${latte.nom} de plus`}
-                        onClick={() => changer(l.cle, 1)}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          {panier.length > 0 && (
+                      <div className="ligne-texte">
+                        <strong>{latte.nom}</strong>
+                        {detailLigne(l, false) && <span>{detailLigne(l, false)}</span>}
+                        <span className="laits" role="group" aria-label={`Lait du ${latte.nom}`}>
+                          {LAITS.map((o) => (
+                            <button
+                              key={o.id}
+                              type="button"
+                              className={l.lait === o.id ? "lait lait-choisi" : "lait"}
+                              aria-pressed={l.lait === o.id}
+                              onClick={() => changerLait(l.cle, o.id)}
+                            >
+                              {o.nom}
+                              {o.prix ? `, + ${fcfa(o.prix)}` : ""}
+                            </button>
+                          ))}
+                        </span>
+                        <span className="actions-ligne">
+                          <span className="compteur compteur-doux">
+                            <button type="button" aria-label={`Un ${latte.nom} de moins`} onClick={() => changer(l.cle, -1)}>−</button>
+                            <output>{l.quantite}</output>
+                            <button type="button" aria-label={`Un ${latte.nom} de plus`} onClick={() => changer(l.cle, 1)}>+</button>
+                          </span>
+                          <button
+                            type="button"
+                            className="retirer-ligne"
+                            aria-label={`Retirer ${latte.nom} du panier`}
+                            onClick={() => setPanier((p) => p.filter((x) => x.cle !== l.cle))}
+                          >
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                          </button>
+                        </span>
+                      </div>
+                      <span className="prix-liste">{fcfa(prixLigne(l))}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
             <div className="feuille-pied">
-              <p className="total">
-                <span>Lattés</span>
-                <strong>{fcfa(total)}</strong>
-              </p>
-              <button
-                className="bouton bouton-grand bouton-large"
-                onClick={() => setEtape("livraison")}
-              >
-                Continuer
+              {panier.length > 0 && (
+                <>
+                  <p className="total">
+                    <span>Sous-total</span>
+                    <strong>{fcfa(total)}</strong>
+                  </p>
+                  <button className="bouton bouton-grand bouton-large bouton-commander" onClick={() => setEtape("livraison")}>
+                    Commander
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                  </button>
+                </>
+              )}
+              <button type="button" className="lien" onClick={onFermer}>
+                Continuer mes achats
               </button>
             </div>
-          )}
-        </>
-      )}
+          </>
+        )}
 
-      {etape === "livraison" && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!erreur) voirRecap();
-          }}
-        >
-          <div className="feuille-corps">
-            <label className="champ">
-              Votre nom
-              <input required autoComplete="name" {...champ("nom")} />
-            </label>
-            <label className="champ">
-              Votre numéro
-              <input
-                required
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="01 00 00 00 00"
-                {...champ("telephone")}
-              />
-            </label>
-
-            <label className="case">
-              <input
-                type="checkbox"
-                checked={f.cadeau}
-                onChange={(e) =>
-                  setF((x) => ({ ...x, cadeau: e.target.checked }))
-                }
-              />
-              C’est un cadeau pour quelqu’un
-            </label>
-            {f.cadeau && (
-              <>
-                <label className="champ">
-                  Le nom de la personne
-                  <input required {...champ("pourNom")} />
-                </label>
-                <label className="champ">
-                  Son numéro, pour que le livreur la joigne
-                  <input
-                    required
-                    type="tel"
-                    inputMode="tel"
-                    {...champ("pourTelephone")}
-                  />
-                </label>
-                <label className="champ">
-                  Votre mot
-                  <textarea
-                    rows={3}
-                    maxLength={240}
-                    placeholder="Bon courage pour ton examen."
-                    {...champ("mot")}
-                  />
-                </label>
-              </>
-            )}
-
-            <label className="champ">
-              Le quartier
-              <select required {...champ("quartier")}>
-                <option value="">Choisissez votre quartier</option>
-                {(["Cotonou", "Abomey-Calavi"] as const).map((ville) => (
-                  <optgroup key={ville} label={ville}>
-                    {QUARTIERS.filter((q) => q.ville === ville)
-                      .sort(
-                        (a, b) =>
-                          Number(a.nom.startsWith("Autre")) -
-                            Number(b.nom.startsWith("Autre")) ||
-                          a.nom.localeCompare(b.nom, "fr"),
-                      )
-                      .map((q) => (
-                        <option key={q.nom} value={q.nom}>
-                          {q.nom}, livraison {fcfa(q.frais)}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-            <label className="champ">
-              Le lieu de livraison
-              <textarea
-                required
-                rows={3}
-                placeholder="Rue et repères : la pharmacie en face, le portail vert, le bureau au 2e étage."
-                {...champ("lieu")}
-              />
-            </label>
-
-            <Tournees
-              quartier={f.quartier}
-              gobelets={panier.reduce((n, l) => n + l.quantite, 0)}
-              jour={f.jour}
-              heure={f.heure}
-              onChoisir={(jour, heure) => setF((x) => ({ ...x, jour, heure }))}
-            />
-            {erreur && (
-              <p className="erreur" role="alert">
-                {erreur}
-              </p>
-            )}
-          </div>
-          <div className="feuille-pied">
-            <button className="bouton bouton-grand bouton-large" type="submit">
-              Voir le récapitulatif
-            </button>
-            <button
-              type="button"
-              className="lien"
-              onClick={() => setEtape("panier")}
-            >
-              Revenir au panier
-            </button>
-          </div>
-        </form>
-      )}
-
-      {etape === "recap" && (
-        <>
-          <div className="feuille-corps">
-            {/* Le récapitulatif a la forme d'un ticket de caisse : ce qui est commandé, puis ce qui est dû. */}
-            <article className="recu" aria-label="Votre reçu">
-              <header className="recu-tete">
-                <strong>The Latte Society</strong>
-                <span>Esther is cooking · Cotonou</span>
-              </header>
-              <ul className="recu-lignes">
-                {panier.map((l) => (
-                  <li key={l.cle}>
-                    <span>
-                      <strong>
-                        {l.quantite} × {LATTES.find((x) => x.id === l.latte)?.nom}
-                      </strong>
-                      <small>{detailLigne(l)}</small>
-                    </span>
-                    <span>{fcfa(prixLigne(l))}</span>
-                  </li>
-                ))}
-              </ul>
-              <dl className="recu-totaux">
-                <div>
-                  <dt>Lattés</dt>
-                  <dd>{fcfa(total)}</dd>
+        {etape === "livraison" && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!erreur) voirRecap();
+            }}
+          >
+            <div className="feuille-corps">
+              <fieldset className="bloc-commande">
+                <legend>Contact</legend>
+                <div className="deux-champs">
+                  <label className="champ">
+                    Votre nom
+                    <input required autoComplete="name" {...champ("nom")} />
+                  </label>
+                  <label className="champ">
+                    Votre numéro
+                    <input required type="tel" inputMode="tel" autoComplete="tel" placeholder="01 00 00 00 00" {...champ("telephone")} />
+                  </label>
                 </div>
-                <div>
-                  <dt>Livraison, {f.quartier}</dt>
-                  <dd>{fcfa(frais)}</dd>
-                </div>
-                {remise > 0 && (
-                  <div>
-                    <dt>Carte de la Society, latté offert</dt>
-                    <dd>− {fcfa(remise)}</dd>
-                  </div>
+                <label className="case">
+                  <input type="checkbox" checked={f.cadeau} onChange={(e) => setF((x) => ({ ...x, cadeau: e.target.checked }))} />
+                  C’est un cadeau pour quelqu’un
+                </label>
+                {f.cadeau && (
+                  <>
+                    <label className="champ">
+                      Le nom de la personne
+                      <input required {...champ("pourNom")} />
+                    </label>
+                    <label className="champ">
+                      Son numéro, pour que le livreur la joigne
+                      <input required type="tel" inputMode="tel" {...champ("pourTelephone")} />
+                    </label>
+                    <label className="champ">
+                      Votre mot
+                      <textarea rows={3} maxLength={240} placeholder="Bon courage pour ton examen." {...champ("mot")} />
+                    </label>
+                  </>
                 )}
-                <div className="recu-total">
-                  <dt>À payer</dt>
-                  <dd>{fcfa(total + frais - remise)}</dd>
+              </fieldset>
+
+              <fieldset className="bloc-commande">
+                <legend>Réception</legend>
+                {/* Le retrait sur place attend l'adresse et les horaires d'Esther : il est affiché, pas encore ouvert. */}
+                <div className="mode-reception" role="group" aria-label="Mode de réception">
+                  <button type="button" className="mode mode-choisi" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="17" r="3" /><circle cx="18" cy="17" r="3" /><path d="M9 17h6l-3-7H8M15 6h3l3 11" /></svg>
+                    Livraison
+                  </button>
+                  <button type="button" className="mode" disabled aria-describedby="retrait-bientot">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h16l-1 10H5L4 10Z" /><path d="M3 10l2-5h14l2 5M10 20v-5h4v5" /></svg>
+                    Retrait
+                    <small id="retrait-bientot">Bientôt</small>
+                  </button>
                 </div>
-              </dl>
-              <div className="recu-livraison">
-                <p>
-                  {f.cadeau
-                    ? `Pour ${f.pourNom}, de la part de ${f.nom}.`
-                    : `Pour ${f.nom}.`}{" "}
-                  {jourEnClair(f.jour)}, vers {heureEnClair(f.heure)}.
-                </p>
-                <p>{f.lieu}</p>
-                {f.cadeau && f.mot && <p className="mot">« {f.mot} »</p>}
-              </div>
-              {carte && remise === 0 && (
-                <p className="recu-carte">
-                  Carte de la Society : {carte.tampons} latté
-                  {carte.tampons > 1 ? "s" : ""} sur {carte.sur}. Le dixième est
-                  offert.
+                <label className="champ">
+                  Le quartier
+                  <select required {...champ("quartier")}>
+                    <option value="">Choisissez votre quartier</option>
+                    {(["Cotonou", "Abomey-Calavi"] as const).map((ville) => (
+                      <optgroup key={ville} label={ville}>
+                        {QUARTIERS.filter((q) => q.ville === ville)
+                          .sort(
+                            (a, b) =>
+                              Number(a.nom.startsWith("Autre")) - Number(b.nom.startsWith("Autre")) ||
+                              a.nom.localeCompare(b.nom, "fr"),
+                          )
+                          .map((q) => (
+                            <option key={q.nom} value={q.nom}>
+                              {q.nom}, livraison {fcfa(q.frais)}
+                            </option>
+                          ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+                <label className="champ">
+                  Le lieu de livraison
+                  <textarea
+                    required
+                    rows={3}
+                    placeholder="Rue et repères : la pharmacie en face, le portail vert, le bureau au 2e étage."
+                    {...champ("lieu")}
+                  />
+                </label>
+                <Tournees
+                  quartier={f.quartier}
+                  gobelets={gobelets}
+                  jour={f.jour}
+                  heure={f.heure}
+                  onChoisir={(jour, heure) => setF((x) => ({ ...x, jour, heure }))}
+                />
+              </fieldset>
+
+              <fieldset className="bloc-commande">
+                <legend>Paiement</legend>
+                <p className="note-paiement">Mobile Money MTN ou Moov, sur la page sécurisée de FedaPay, après le récapitulatif.</p>
+              </fieldset>
+              {erreur && (
+                <p className="erreur" role="alert">
+                  {erreur}
                 </p>
               )}
-            </article>
-          </div>
-          <div className="feuille-pied">
-            <button
-              type="button"
-              className="bouton bouton-grand bouton-large"
-              disabled={envoi}
-              onClick={payer}
-            >
-              {envoi ? "Un instant…" : `Payer ${fcfa(total + frais - remise)}`}
-            </button>
-            {refus && (
-              <p className="erreur" role="alert">
-                {refus}
-              </p>
-            )}
-            <button
-              type="button"
-              className="lien"
-              onClick={() => setEtape("livraison")}
-            >
-              Modifier la livraison
-            </button>
-          </div>
-        </>
+            </div>
+            <div className="feuille-pied">
+              <button className="bouton bouton-grand bouton-large" type="submit">
+                Voir le récapitulatif · {fcfa(total + frais)}
+              </button>
+              <button type="button" className="lien" onClick={() => setEtape("panier")}>
+                Revenir au panier
+              </button>
+            </div>
+          </form>
+        )}
+
+        {etape === "recap" && (
+          <>
+            <div className="feuille-corps recap-seul">{recu}</div>
+            <div className="feuille-pied">
+              <button type="button" className="bouton bouton-grand bouton-large" disabled={envoi} onClick={payer}>
+                {envoi ? "Un instant…" : `Payer ${fcfa(total + frais - remise)}`}
+              </button>
+              {refus && (
+                <p className="erreur" role="alert">
+                  {refus}
+                </p>
+              )}
+              <button type="button" className="lien" onClick={() => setEtape("livraison")}>
+                Modifier la livraison
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {large && (
+        <aside className="cote-recu" aria-label="Votre commande" style={{ background: premier?.fond }}>
+          {premier && (
+            <Image className="produit-recu" src={`/lattes/photo/${premier.id}.webp`} alt="" width={440} height={760} sizes="160px" />
+          )}
+          {recu}
+        </aside>
       )}
     </dialog>
+  );
+}
+
+// Le ticket : ce qui est commandé, puis ce qui est dû. Il se met à jour pendant qu'on remplit.
+function Recu({
+  panier,
+  total,
+  frais,
+  quartier,
+  remise,
+  final,
+  livraison,
+  carte,
+}: {
+  panier: Ligne[];
+  total: number;
+  frais: number;
+  quartier: string;
+  remise: number;
+  final: boolean;
+  livraison: React.ReactNode;
+  carte: React.ReactNode;
+}) {
+  return (
+    <article className="recu" aria-label={final ? "Votre reçu" : "Récapitulatif en direct"}>
+      <header className="recu-tete">
+        <strong>The Latte Society</strong>
+        <span>Récapitulatif</span>
+      </header>
+      <ul className="recu-lignes">
+        {panier.map((l) => (
+          <li key={l.cle}>
+            <span>
+              <strong>
+                {l.quantite} × {LATTES.find((x) => x.id === l.latte)?.nom}
+              </strong>
+              <small>{detailLigne(l)}</small>
+            </span>
+            <span>{fcfa(prixLigne(l))}</span>
+          </li>
+        ))}
+      </ul>
+      <dl className="recu-totaux">
+        <div>
+          <dt>Sous-total</dt>
+          <dd>{fcfa(total)}</dd>
+        </div>
+        <div>
+          <dt>{quartier ? `Livraison, ${quartier}` : "Livraison"}</dt>
+          <dd>{quartier ? fcfa(frais) : "selon le quartier"}</dd>
+        </div>
+        {remise > 0 && (
+          <div>
+            <dt>Carte de la Society, latté offert</dt>
+            <dd>− {fcfa(remise)}</dd>
+          </div>
+        )}
+        <div className="recu-total">
+          <dt>Total</dt>
+          <dd>{fcfa(total + frais - remise)}</dd>
+        </div>
+      </dl>
+      {livraison}
+      {carte}
+    </article>
   );
 }

@@ -272,6 +272,11 @@ export default function Suivi() {
               <span>Payé, livraison comprise</span>
               <strong>{fcfa(vue.total)}</strong>
             </p>
+            {vue.statut !== "attente" && vue.statut !== "annulee" && (
+              <button type="button" className="bouton bouton-large voir-recu" onClick={() => window.location.assign(`/suivi/recu${window.location.search}`)}>
+                Voir le reçu
+              </button>
+            )}
           </section>
           {vue.statut !== "attente" && vue.statut !== "annulee" && (
             <section className="suivi-detail">
