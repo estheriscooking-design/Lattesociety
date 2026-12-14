@@ -4,8 +4,9 @@
 // « Enregistrer le reçu » passe par l'impression du navigateur (PDF ou papier).
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { LATTES, fcfa } from "@/lib/carte";
+import { INGREDIENTS } from "@/lib/ingredients";
 import "./ticket.css";
 
 type Vue = {
@@ -20,14 +21,9 @@ type Vue = {
   quand: "vite" | { jour: string; heure: string };
 };
 
-// Les ingrédients posés autour du ticket, en haut à gauche, à droite, en bas.
-const AUTOUR = [
-  { src: "cafe", classe: "autour-1" },
-  { src: "cannelle", classe: "autour-2" },
-  { src: "glacon", classe: "autour-3" },
-  { src: "vanille", classe: "autour-4" },
-  { src: "speculoos", classe: "autour-5" },
-];
+// Les places autour du ticket : en haut à gauche, à droite, au milieu, en bas.
+const PLACES = ["autour-1", "autour-2", "autour-3", "autour-4", "autour-5"];
+const PAR_DEFAUT = ["cafe", "cannelle", "glacon", "vanille", "speculoos"];
 
 export default function Recu() {
   const [vue, setVue] = useState<Vue | null>(null);
@@ -49,13 +45,16 @@ export default function Recu() {
 
   const premier = vue ? LATTES.find((l) => vue.lignes.some((x) => x.nom === l.nom)) : undefined;
   const fond = premier?.fond ?? "#F9CF9A";
+  const teinte = premier?.teinte ?? "#4d2f2f";
+  // Les ingrédients du latté commandé, sans doublon, complétés si le latté en a moins de cinq.
+  const autour = [...new Set([...(premier ? (INGREDIENTS[premier.id] ?? []).map((g) => g.nom) : []), ...PAR_DEFAUT])].slice(0, PLACES.length);
   const sousTotal = vue ? vue.total - vue.frais + vue.remise : 0;
   const paye = vue && vue.statut !== "attente" && vue.statut !== "annulee";
 
   return (
-    <main className="page-ticket" style={{ background: fond }}>
-      {AUTOUR.map((a) => (
-        <Image key={a.src} className={`autour ${a.classe}`} src={`/ingredients/photo/${a.src}.webp`} alt="" width={200} height={200} aria-hidden="true" />
+    <main className="page-ticket" style={{ background: fond, "--teinte-latte": teinte } as CSSProperties}>
+      {vue && autour.map((nom, i) => (
+        <Image key={nom} className={`autour ${PLACES[i]}`} src={`/ingredients/photo/${nom}.webp`} alt="" width={200} height={200} aria-hidden="true" />
       ))}
 
       {introuvable && (

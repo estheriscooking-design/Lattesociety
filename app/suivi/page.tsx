@@ -3,8 +3,9 @@
 // Le suivi d'une commande par le client. La page se met à jour toute seule.
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { fcfa } from "@/lib/carte";
+import { useEffect, useState, type CSSProperties } from "react";
+import { LATTES, fcfa } from "@/lib/carte";
+import BadgeEsther from "@/components/BadgeEsther";
 import "./recu.css";
 
 type Vue = {
@@ -98,9 +99,14 @@ export default function Suivi() {
 
   const rang = vue ? ETAPES.findIndex((e) => e.statut === vue.statut) : -1;
   const etape = rang >= 0 ? ETAPES[rang] : null;
+  // La page prend les couleurs du premier latté commandé, comme la boutique.
+  const premier = vue ? LATTES.find((l) => vue.lignes.some((x) => x.nom === l.nom)) : undefined;
+  const couleurs = premier
+    ? ({ "--fond-latte": premier.fond, "--teinte-latte": premier.teinte } as CSSProperties)
+    : undefined;
 
   return (
-    <main className="suivi">
+    <main className={premier ? "suivi suivi-latte" : "suivi"} style={couleurs}>
       <Link href="/" aria-label="The Latte Society, accueil">
         <Image
           src="/logo/autocollant-orange.png"
@@ -147,8 +153,18 @@ export default function Suivi() {
           {etape && (
             <>
               {/* Juste après le paiement, la page commence par un merci, comme un ticket qu'on vous tend. */}
-              <h1>{etape.statut === "payee" ? "Merci, c’est reçu." : etape.titre}</h1>
-              <p>{etape.texte}</p>
+              <div className="suivi-tete">
+                <div>
+                  <h1>{etape.statut === "payee" ? "Merci, c’est reçu." : etape.titre}</h1>
+                  <p>{etape.texte}</p>
+                </div>
+                {premier && (
+                  <div className="suivi-gobelet" aria-hidden="true">
+                    <Image src={`/lattes/photo/${premier.id}.webp`} alt="" width={440} height={760} sizes="(max-width: 640px) 34vw, 200px" priority />
+                    <BadgeEsther className="badge-suivi" /> {/* slop-ok : badge rond demandé, la signature d’Esther */}
+                  </div>
+                )}
+              </div>
               <ol className="etapes">
                 {ETAPES.map((e, i) => (
                   <li

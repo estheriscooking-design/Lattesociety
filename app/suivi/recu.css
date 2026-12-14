@@ -18,3 +18,43 @@
   padding-top: 12px;
   border-top: 1.5px dashed #4d2f2f59; /* slop-ok : pointillés de ticket */
 }
+
+/* La page de suivi prend la couleur du latté commandé : fond, encre, étapes et boutons. */
+.suivi-latte {
+  --encre-latte: color-mix(in oklab, var(--teinte-latte) 34%, #22130e); /* slop-ok : mélange opaque, contraste vérifié */
+  --titre-latte: color-mix(in oklab, var(--teinte-latte) 60%, #22130e); /* slop-ok : mélange opaque, contraste vérifié */
+  --creme-latte: color-mix(in oklab, var(--fond-latte) 30%, #fffaf2); /* slop-ok : mélange opaque, contraste vérifié */
+  max-width: none;
+  background: var(--fond-latte);
+  color: var(--encre-latte);
+}
+.suivi-latte > * { width: min(100%, 720px); justify-self: center; }
+.suivi-latte > a { width: auto; justify-self: start; margin-left: max(0px, calc((100% - 720px) / 2)); }
+.suivi-latte h1, .suivi-latte h2 { color: var(--titre-latte); }
+.suivi-latte .etapes { color: var(--encre-latte); }
+.suivi-latte .etapes li { background: var(--creme-latte); }
+
+.suivi-latte .etapes .etape-actuelle { background: var(--encre-latte); color: var(--creme-latte); }
+.suivi-latte .bouton { background: var(--encre-latte); color: var(--creme-latte); }
+.suivi-latte .bouton:hover { background: var(--teinte-latte); color: #fffdf7; }
+.suivi-latte .recu-suivi { color: var(--encre-latte); }
+.suivi-latte .recu-suivi h2, .suivi-latte .recu-suivi .total-fort { border-color: var(--encre-latte); }
+.suivi-latte .tampon { background: var(--creme-latte); }
+.suivi-latte .tampon-pose { background: var(--encre-latte); }
+
+/* En tête : le merci à gauche, le gobelet penché et le badge à droite. */
+.suivi-tete { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; }
+.suivi-tete h1 { margin: 0 0 12px; }
+.suivi-gobelet { position: relative; width: clamp(110px, 24vw, 200px); }
+.suivi-gobelet img { display: block; width: 100%; height: auto; transform: rotate(9deg); filter: drop-shadow(0 18px 22px #22130e33); animation: gobelet-pose 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.badge-suivi { position: absolute; left: -26%; bottom: 4%; width: 46%; height: auto; rotate: -10deg; }
+@keyframes gobelet-pose { from { transform: translateY(-18px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .suivi-gobelet img { animation: none; } }
+.suivi-latte { position: relative; grid-template-columns: minmax(0, 1fr); }
+.suivi-latte .option { background: var(--creme-latte); color: var(--encre-latte); }
+.suivi-latte .option-cochee { background: var(--encre-latte); color: var(--creme-latte); }
+/* Sur téléphone, le gobelet monte à côté du logo pour laisser toute la largeur au titre. */
+@media (max-width: 640px) {
+  .suivi-tete { grid-template-columns: minmax(0, 1fr); }
+  .suivi-gobelet { position: absolute; top: 28px; right: 18px; width: 112px; }
+}

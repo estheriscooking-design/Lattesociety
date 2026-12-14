@@ -8,7 +8,10 @@
   min-height: 100svh;
   padding: clamp(56px, 9vh, 96px) 20px 64px;
   overflow: hidden;
-  color: var(--brun);
+  /* L'encre du ticket vient du latté commandé : foncée, pour se lire sur le papier blanc. */
+  --encre-latte: color-mix(in oklab, var(--teinte-latte, #4d2f2f) 34%, #22130e); /* slop-ok : mélange opaque, contraste vérifié */
+  --creme-latte: #fffdf7;
+  color: var(--encre-latte);
 }
 
 .autour { position: absolute; width: clamp(80px, 13vw, 150px); height: auto; pointer-events: none; filter: drop-shadow(0 10px 12px #4d2f2f26); }
@@ -35,6 +38,7 @@
   --dent: 9px;
   padding: 34px 28px 30px;
   background: #fffdf7;
+  color: var(--encre-latte);
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 13.5px;
   line-height: 1.5;
@@ -48,7 +52,8 @@
     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--dent) * 2) var(--dent) repeat-x,
     linear-gradient(#000 0 0) center / 100% calc(100% - var(--dent) * 2) no-repeat;
 }
-@keyframes ticket-pose { from { transform: translateY(-24px) rotate(-6deg); opacity: 0; } }
+/* Le ticket se pose sans passer par la transparence : il reste lisible même si l'animation ne joue pas. */
+@keyframes ticket-pose { from { transform: translateY(-24px) rotate(-6deg); } }
 
 /* Le scotch est hors du masque : il est porté par la page, pas par le papier. */
 .scotch {
@@ -73,12 +78,12 @@
   letter-spacing: 0.02em !important;
 }
 
-.ticket hr { margin: 16px 0; border: 0; border-top: 1.5px dashed #4d2f2f66; /* slop-ok : pointillés du ticket de caisse */ }
+.ticket hr { margin: 16px 0; border: 0; border-top: 1.5px dashed var(--encre-latte); /* slop-ok : pointillés du ticket de caisse */ }
 
 .ticket-lignes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ticket-lignes li { display: grid; gap: 1px; }
 .ticket-lignes li span { font-weight: 700; text-transform: uppercase; }
-.ticket-lignes small { font-size: 12px; color: #6b4a44; }
+.ticket-lignes small { font-size: 12px; }
 
 .ticket-totaux { display: grid; gap: 6px; margin: 0; }
 .ticket-totaux div,
@@ -90,7 +95,7 @@
 .ticket-total strong { font-size: 26px; font-variant-numeric: tabular-nums; }
 
 .ticket-merci { display: grid; justify-items: center; gap: 4px; margin: 10px 0 18px; text-align: center; }
-.ticket-merci svg { color: var(--orange); }
+.ticket-merci svg { color: var(--teinte-latte, var(--orange)); }
 .ticket-merci p {
   margin: 4px 0 0;
   font-family: var(--police-titre), system-ui, sans-serif;
@@ -102,10 +107,12 @@
 .ticket-merci small { font-size: 12px; }
 
 .code-barres { display: flex; justify-content: center; gap: 2px; height: 52px; }
-.code-barres span { display: block; height: 100%; background: var(--brun); }
+.code-barres span { display: block; height: 100%; background: var(--encre-latte); }
 .ticket-numero { margin: 6px 0 0; text-align: center; letter-spacing: 0.3em; font-size: 12px; }
 
 .ticket-actions { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; }
+.ticket-actions .bouton { background: var(--encre-latte); color: #fffdf7; }
+.ticket-actions .bouton:hover { background: var(--teinte-latte); color: #fffdf7; }
 .ticket-actions a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .ticket-vide, .ticket-attente { position: relative; z-index: 1; display: grid; gap: 12px; max-width: 34ch; text-align: center; }

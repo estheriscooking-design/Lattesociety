@@ -1,0 +1,20 @@
+/* Le dessin du badge. Sa place dépend de la page : voir Boutique.css et app/suivi/recu.css. */
+.badge-fond { fill: var(--encre-boutique, var(--encre-latte, #4d2f2f)); }
+.badge-etoile { fill: var(--orange); }
+
+.badge-texte {
+  fill: var(--creme-boutique, var(--creme-latte, #fff6e6));
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transform-origin: 60px 60px;
+  animation: badge-tourne 22s linear infinite;
+}
+
+@keyframes badge-tourne {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-texte { animation: none; }
+}
