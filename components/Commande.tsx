@@ -419,55 +419,65 @@ export default function Commande({
       {etape === "recap" && (
         <>
           <div className="feuille-corps">
-            <ul className="lignes">
-              {panier.map((l) => (
-                <li key={l.cle} className="ligne">
-                  <div className="ligne-texte">
-                    <strong>
-                      {l.quantite} × {LATTES.find((x) => x.id === l.latte)?.nom}
-                    </strong>
-                    <span>{detailLigne(l)}</span>
+            {/* Le récapitulatif a la forme d'un ticket de caisse : ce qui est commandé, puis ce qui est dû. */}
+            <article className="recu" aria-label="Votre reçu">
+              <header className="recu-tete">
+                <strong>The Latte Society</strong>
+                <span>Esther is cooking · Cotonou</span>
+              </header>
+              <ul className="recu-lignes">
+                {panier.map((l) => (
+                  <li key={l.cle}>
+                    <span>
+                      <strong>
+                        {l.quantite} × {LATTES.find((x) => x.id === l.latte)?.nom}
+                      </strong>
+                      <small>{detailLigne(l)}</small>
+                    </span>
+                    <span>{fcfa(prixLigne(l))}</span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="recu-totaux">
+                <div>
+                  <dt>Lattés</dt>
+                  <dd>{fcfa(total)}</dd>
+                </div>
+                <div>
+                  <dt>Livraison, {f.quartier}</dt>
+                  <dd>{fcfa(frais)}</dd>
+                </div>
+                {remise > 0 && (
+                  <div>
+                    <dt>Carte de la Society, latté offert</dt>
+                    <dd>− {fcfa(remise)}</dd>
                   </div>
-                  <span>{fcfa(prixLigne(l))}</span>
-                </li>
-              ))}
-            </ul>
-            <p>
-              {f.cadeau
-                ? `Pour ${f.pourNom}, de la part de ${f.nom}.`
-                : `Pour ${f.nom}.`}{" "}
-              Livraison à {f.quartier}, {jourEnClair(f.jour).toLowerCase()},
-              vers {heureEnClair(f.heure)}.
-            </p>
-            <p>{f.lieu}</p>
-            {f.cadeau && f.mot && <p className="mot">« {f.mot} »</p>}
+                )}
+                <div className="recu-total">
+                  <dt>À payer</dt>
+                  <dd>{fcfa(total + frais - remise)}</dd>
+                </div>
+              </dl>
+              <div className="recu-livraison">
+                <p>
+                  {f.cadeau
+                    ? `Pour ${f.pourNom}, de la part de ${f.nom}.`
+                    : `Pour ${f.nom}.`}{" "}
+                  {jourEnClair(f.jour)}, vers {heureEnClair(f.heure)}.
+                </p>
+                <p>{f.lieu}</p>
+                {f.cadeau && f.mot && <p className="mot">« {f.mot} »</p>}
+              </div>
+              {carte && remise === 0 && (
+                <p className="recu-carte">
+                  Carte de la Society : {carte.tampons} latté
+                  {carte.tampons > 1 ? "s" : ""} sur {carte.sur}. Le dixième est
+                  offert.
+                </p>
+              )}
+            </article>
           </div>
           <div className="feuille-pied">
-            <p className="total">
-              <span>Lattés</span>
-              <strong>{fcfa(total)}</strong>
-            </p>
-            <p className="total">
-              <span>Livraison</span>
-              <strong>{fcfa(frais)}</strong>
-            </p>
-            {remise > 0 && (
-              <p className="total">
-                <span>Carte de la Society, votre latté offert</span>
-                <strong>− {fcfa(remise)}</strong>
-              </p>
-            )}
-            <p className="total total-fort">
-              <span>À payer</span>
-              <strong>{fcfa(total + frais - remise)}</strong>
-            </p>
-            {carte && remise === 0 && (
-              <p>
-                Carte de la Society : {carte.tampons} latté
-                {carte.tampons > 1 ? "s" : ""} sur {carte.sur}. Le dixième est
-                offert.
-              </p>
-            )}
             <button
               type="button"
               className="bouton bouton-grand bouton-large"

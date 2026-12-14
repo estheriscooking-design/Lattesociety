@@ -28,6 +28,67 @@ const CLE = "latte-society-panier-2";
 
 type Panneau = "menu" | "histoire" | "faq" | "ingredients" | null;
 
+// Les ingrédients qui flottent autour du gobelet : position (x, y) et largeur (l) en % de la scène, rotation en degrés.
+type Flottant = { nom: string; x: number; y: number; l: number; r: number };
+const INGREDIENTS: Record<string, Flottant[]> = {
+  "banana-bread": [
+    { nom: "banane", x: 4, y: 14, l: 30, r: -16 },
+    { nom: "cannelle", x: 72, y: 6, l: 22, r: 24 },
+    { nom: "cafe", x: 74, y: 64, l: 18, r: -8 },
+    { nom: "glacon", x: 8, y: 70, l: 16, r: 12 },
+  ],
+  "cinnamon-roll": [
+    { nom: "cannelle", x: 6, y: 10, l: 24, r: -28 },
+    { nom: "sucre-roux", x: 72, y: 14, l: 22, r: 10 },
+    { nom: "creme", x: 70, y: 64, l: 22, r: -6 },
+    { nom: "cafe", x: 8, y: 68, l: 17, r: 14 },
+  ],
+  "cookies-butter-cloud": [
+    { nom: "speculoos", x: 4, y: 16, l: 28, r: -14 },
+    { nom: "creme", x: 72, y: 10, l: 22, r: 8 },
+    { nom: "cafe", x: 74, y: 66, l: 17, r: -12 },
+    { nom: "speculoos", x: 8, y: 68, l: 20, r: 22 },
+  ],
+  matcha: [
+    { nom: "matcha", x: 4, y: 18, l: 28, r: -10 },
+    { nom: "vanille", x: 70, y: 12, l: 26, r: 30 },
+    { nom: "glacon", x: 74, y: 66, l: 16, r: -14 },
+    { nom: "glacon", x: 10, y: 70, l: 14, r: 18 },
+  ],
+  "brown-sugar-shaken-espresso": [
+    { nom: "sucre-roux", x: 4, y: 16, l: 26, r: -12 },
+    { nom: "cafe", x: 74, y: 10, l: 18, r: 16 },
+    { nom: "glacon", x: 72, y: 64, l: 17, r: -10 },
+    { nom: "cafe", x: 10, y: 68, l: 15, r: -22 },
+  ],
+  ube: [
+    { nom: "ube", x: 4, y: 16, l: 28, r: -12 },
+    { nom: "vanille", x: 70, y: 10, l: 26, r: 28 },
+    { nom: "glacon", x: 74, y: 66, l: 16, r: -16 },
+    { nom: "ube", x: 8, y: 70, l: 18, r: 20 },
+  ],
+  "french-toast": [
+    { nom: "pain-perdu", x: 2, y: 14, l: 30, r: -12 },
+    { nom: "erable", x: 72, y: 8, l: 22, r: 14 },
+    { nom: "cannelle", x: 72, y: 64, l: 20, r: -30 },
+  ],
+  compose: [
+    { nom: "cafe", x: 6, y: 12, l: 18, r: -14 },
+    { nom: "vanille", x: 70, y: 10, l: 26, r: 26 },
+    { nom: "caramel", x: 76, y: 56, l: 14, r: -8 },
+    { nom: "speculoos", x: 6, y: 66, l: 22, r: 16 },
+  ],
+};
+// Hauteur des ingrédients pour une largeur de 400 px, largeur des gobelets pour une hauteur de 760 px.
+const DIMENSIONS: Record<string, number> = {
+  banane: 338, cafe: 461, cannelle: 445, caramel: 663, creme: 367, erable: 373, glacon: 250,
+  matcha: 195, "pain-perdu": 335, speculoos: 345, "sucre-roux": 215, ube: 195, vanille: 233,
+};
+const GOBELET: Record<string, number> = {
+  "banana-bread": 438, "brown-sugar-shaken-espresso": 437, "cinnamon-roll": 448, compose: 434,
+  "cookies-butter-cloud": 445, "french-toast": 441, matcha: 448, ube: 483,
+};
+
 export default function Boutique() {
   const [latte, setLatte] = useState(0);
   const [quantite, setQuantite] = useState(1);
@@ -149,6 +210,11 @@ export default function Boutique() {
         <a className="logo-boutique" href="#haut" aria-label="The Latte Society, accueil">
           <Image src="/logo/script-brun.png" alt="Esther is cooking" width={600} height={357} priority />
         </a>
+        <nav className="nav-entete" aria-label="Rubriques">
+          <a href="#haut">Lattés</a>
+          <button type="button" onClick={() => setPanneau("histoire")}>Notre histoire</button>
+          <button type="button" onClick={() => setPanneau("faq")}>Questions</button>
+        </nav>
         <div className="actions-entete">
           <button className="bouton-panier" type="button" onClick={ouvrirCommande} aria-label={`Ouvrir le panier, ${nombre} lattés`}>
             <IconePanier />
@@ -164,16 +230,35 @@ export default function Boutique() {
       <main id="haut" className="boutique-principale">
         <section className="produit" aria-labelledby="nom-latte">
           <div className="image-produit">
-            <Image
-              key={actif.id}
-              className="gobelet-produit"
-              src={`/lattes/${actif.id}.png`}
-              alt={`${actif.nom}, latté glacé préparé par Esther`}
-              width={720}
-              height={720}
-              preload
-              sizes="(max-width: 760px) 88vw, 48vw"
-            />
+            {/* Tous les gobelets restent montés : changer de latté ne recharge rien, il n'y a plus de blanc. */}
+            {LATTES.map((l, index) => (
+              <div key={l.id} className={index === latte ? "scene-latte scene-active" : "scene-latte"} aria-hidden={index !== latte}>
+                {(INGREDIENTS[l.id] ?? []).map((g, n) => (
+                  <Image
+                    key={g.nom + n}
+                    className="ingredient-flottant"
+                    src={`/ingredients/photo/${g.nom}.webp`}
+                    alt=""
+                    width={400}
+                    height={DIMENSIONS[g.nom] ?? 400}
+                    sizes="(max-width: 760px) 26vw, 13vw"
+                    loading="eager"
+                    style={{ "--x": `${g.x}%`, "--y": `${g.y}%`, "--l": `${g.l}%`, "--r": `${g.r}deg`, "--d": `${n * 70}ms` } as React.CSSProperties}
+                  />
+                ))}
+                <Image
+                  className="gobelet-produit"
+                  src={`/lattes/photo/${l.id}.webp`}
+                  alt={index === latte ? `${l.nom}, latté glacé préparé par Esther` : ""}
+                  width={GOBELET[l.id] ?? 440}
+                  height={760}
+                  preload={index === latte}
+                  loading="eager"
+                  sizes="(max-width: 760px) 52vw, 26vw"
+                />
+              </div>
+            ))}
+            <BadgeEsther />
           </div>
 
           <div className="choix-lattes" aria-label="Choisir un latté">
@@ -190,7 +275,7 @@ export default function Boutique() {
                   aria-pressed={index === latte}
                   onClick={() => choisir(index)}
                 >
-                  <Image src={`/lattes/${l.id}.png`} alt="" width={128} height={128} sizes="64px" />
+                  <Image src={`/lattes/photo/${l.id}.webp`} alt="" width={GOBELET[l.id] ?? 440} height={760} sizes="40px" />
                 </button>
               ))}
             </div>
@@ -348,7 +433,7 @@ function DetailsLatte({ latte, onAjouter }: { latte: Latte; onAjouter: () => voi
   return (
     <div className="details-latte">
       <div className="resume-latte">
-        <Image src={`/lattes/${latte.id}.png`} alt="" width={140} height={140} sizes="72px" />
+        <Image src={`/lattes/photo/${latte.id}.webp`} alt="" width={GOBELET[latte.id] ?? 440} height={760} sizes="48px" />
         <div><strong>{latte.nom}</strong><span>{CONTENANCE}</span></div>
       </div>
       <h3>La recette</h3>
@@ -440,6 +525,24 @@ function Choix({ titre, nom, options, valeur, multiple, max, onChange }: {
         })}
       </div>
     </fieldset>
+  );
+}
+
+// Le badge rond d'Esther : le texte tourne doucement autour de l'étoile.
+function BadgeEsther() {
+  return (
+    <svg className="badge-esther" viewBox="0 0 120 120" role="img" aria-label="Fait main par Esther, à Cotonou"> {/* slop-ok : badge rond demandé, la signature d’Esther */}
+      <defs>
+        <path id="cercle-badge" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" />
+      </defs>
+      <circle cx="60" cy="60" r="58" className="badge-fond" /> {/* slop-ok : badge rond demandé, la signature d’Esther */}
+      <g className="badge-texte"> {/* slop-ok : badge rond demandé, la signature d’Esther */}
+        <text>
+          <textPath href="#cercle-badge" textLength="272" lengthAdjust="spacing">FAIT MAIN PAR ESTHER · COTONOU · </textPath>
+        </text>
+      </g>
+      <path className="badge-etoile" d="M60 44 L64 56 L76 60 L64 64 L60 76 L56 64 L44 60 L56 56 Z" /> {/* slop-ok : badge rond demandé, la signature d’Esther */}
+    </svg>
   );
 }
 

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fcfa } from "@/lib/carte";
+import "./recu.css";
 
 type Vue = {
   numero: string;
@@ -145,7 +146,8 @@ export default function Suivi() {
           )}
           {etape && (
             <>
-              <h1>{etape.titre}</h1>
+              {/* Juste après le paiement, la page commence par un merci, comme un ticket qu'on vous tend. */}
+              <h1>{etape.statut === "payee" ? "Merci, c’est reçu." : etape.titre}</h1>
               <p>{etape.texte}</p>
               <ol className="etapes">
                 {ETAPES.map((e, i) => (
@@ -239,7 +241,7 @@ export default function Suivi() {
             </form>
           )}
 
-          <section className="suivi-detail">
+          <section className="suivi-detail recu-suivi">
             <h2>Commande {vue.numero}</h2>
             <ul className="lignes">
               {vue.lignes.map((l, i) => (
