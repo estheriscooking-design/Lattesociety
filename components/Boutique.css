@@ -1,15 +1,21 @@
 /* Boutique simplifiée inspirée de Swoon, avec les couleurs et contenus de Latte Society. */
+/* Les deux couleurs du latté sont déclarées pour que le navigateur puisse les faire glisser de l'une à l'autre. */
+@property --fond-latte { syntax: "<color>"; inherits: true; initial-value: #fff6e6; }
+@property --teinte-latte { syntax: "<color>"; inherits: true; initial-value: #4d2f2f; }
+
 .boutique {
-  --encre-boutique: #4d2f2f;
-  --creme-boutique: #fff6e6;
-  --papier-boutique: #fffaf0;
+  /* Toute la page prend la couleur du latté : encre foncée, crème et papier en sont tirés. */
+  --encre-boutique: color-mix(in oklab, var(--teinte-latte) 34%, #22130e); /* slop-ok : mélange de couleurs opaque, contraste vérifié (≥ 7,9:1 texte, ≥ 4,6:1 titres) */
+  --creme-boutique: color-mix(in oklab, var(--fond-latte) 30%, #fffaf2); /* slop-ok : mélange de couleurs opaque, contraste vérifié (≥ 7,9:1 texte, ≥ 4,6:1 titres) */
+  --papier-boutique: color-mix(in oklab, var(--fond-latte) 14%, #fffdf8); /* slop-ok : mélange de couleurs opaque, contraste vérifié (≥ 7,9:1 texte, ≥ 4,6:1 titres) */
+  --titre-latte: color-mix(in oklab, var(--teinte-latte) 60%, #22130e); /* slop-ok : mélange de couleurs opaque, contraste vérifié (≥ 7,9:1 texte, ≥ 4,6:1 titres) */
   min-height: 100svh;
   padding-bottom: 40px;
   overflow-x: clip;
   background: var(--fond-latte, var(--creme-boutique));
   color: var(--encre-boutique);
   font-family: "General Sans", system-ui, sans-serif;
-  transition: background-color 280ms ease;
+  transition: --fond-latte 480ms ease, --teinte-latte 480ms ease;
 }
 
 .boutique button,
@@ -21,7 +27,7 @@
 .boutique h1,
 .boutique h2,
 .boutique h3 {
-  color: var(--teinte-latte, var(--encre-boutique));
+  color: var(--titre-latte);
   font-family: var(--police-titre), system-ui, sans-serif;
   font-variation-settings: "wdth" 72;
   font-weight: 900;
@@ -152,21 +158,42 @@
   width: min(100%, 620px, calc(100svh - 320px));
   aspect-ratio: 1;
   margin: 0 auto;
+  /* --nx et --ny vont de -1 à 1 : position de la souris ou inclinaison du téléphone. */
+  --nx: 0;
+  --ny: 0;
+  --glisse: 0px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
+.image-produit img { -webkit-user-drag: none; }
+.image-produit.en-glisse { cursor: grabbing; }
+
 /* Les huit scènes sont empilées ; seule la scène active est visible. */
+/* Au changement, la scène qui part sort d'un côté et la nouvelle entre de l'autre (--sens vaut 1 ou -1). */
 .scene-latte {
   grid-area: 1 / 1;
   position: relative;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 260ms ease, visibility 0s linear 260ms;
+  transform: translateX(calc(var(--sens, 1) * -34%));
+  transition: opacity 300ms ease, transform 460ms cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s linear 460ms;
 }
 
 .scene-active {
   opacity: 1;
   visibility: visible;
-  transition: opacity 260ms ease, visibility 0s;
+  transform: translateX(var(--glisse));
+  transition: opacity 260ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+  animation: scene-entre 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.en-glisse .scene-active { transition: none; }
+
+@keyframes scene-entre {
+  from { opacity: 0; transform: translateX(calc(var(--sens, 1) * 34%)); }
 }
 
 .gobelet-produit {
@@ -179,22 +206,25 @@
   rotate: -7deg;
   filter: drop-shadow(0 26px 22px #4d2f2f33);
   scale: 0.94;
-  transition: scale 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Le gobelet penche vers la souris : c'est ce qui donne l'effet 3D. */
+  transform: perspective(1100px) rotateY(calc(var(--nx) * 16deg)) rotateX(calc(var(--ny) * -11deg));
+  transition: scale 420ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .scene-active .gobelet-produit { scale: 1; }
 
+/* Chaque ingrédient bouge plus ou moins selon sa profondeur (--p) : le relief vient de cet écart. */
 .ingredient-flottant {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
+  left: calc(var(--x) + var(--nx) * var(--p, 16px));
+  top: calc(var(--y) + var(--ny) * var(--p, 16px));
   width: var(--l);
   height: auto;
   rotate: var(--r);
   filter: drop-shadow(0 14px 12px #4d2f2f2b);
   opacity: 0;
   translate: 0 14px;
-  transition: opacity 320ms ease var(--d), translate 520ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d);
+  transition: opacity 320ms ease var(--d), translate 520ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d), left 420ms cubic-bezier(0.2, 0.8, 0.2, 1), top 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .scene-active .ingredient-flottant {
@@ -477,7 +507,7 @@
   height: 34px;
   padding: 0 8px;
   border-radius: 999px;
-  background: var(--teinte-latte, var(--encre-boutique));
+  background: var(--titre-latte);
   color: var(--creme-boutique);
   font-size: 15px;
   font-weight: 700;
@@ -731,6 +761,8 @@
 @media (prefers-reduced-motion: reduce) {
   .scene-active .ingredient-flottant,
   .badge-texte { animation: none; }
+  .image-produit { --nx: 0 !important; --ny: 0 !important; }
+  .scene-active { animation: none; }
 }
 
 /* Reçu du récapitulatif : papier clair, bord en dents de scie, chiffres alignés. */

@@ -101,6 +101,9 @@ export default function Boutique() {
   const [suivi, setSuivi] = useState<string | null>(null);
   const [derniere, setDerniere] = useState<Ligne[]>([]);
   const panneauRef = useRef<HTMLDialogElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const glisse = useRef<{ x: number; id: number; dx: number } | null>(null);
+  const [sens, setSens] = useState(1);
 
   useEffect(() => {
     try {
@@ -158,8 +161,82 @@ export default function Boutique() {
   const actif = LATTES[latte];
 
   const choisir = (index: number) => {
+    if (index !== latte) setSens(index > latte ? 1 : -1);
     setLatte(index);
     setQuantite(1);
+  };
+
+  // Un pas vers le latté suivant (1) ou précédent (-1) : flèches, glissement, clavier.
+  const pas = useCallback((delta: number) => {
+    setSens(delta);
+    setLatte((l) => (l + delta + LATTES.length) % LATTES.length);
+    setQuantite(1);
+  }, []);
+
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => {
+      if (panneau || ouvert || compose) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      if (e.key === "ArrowRight") pas(1);
+      if (e.key === "ArrowLeft") pas(-1);
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, [panneau, ouvert, compose, pas]);
+
+  // Sur téléphone, le gobelet suit l'inclinaison de l'appareil (Android ; iPhone demande une permission, on s'en passe).
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let image = 0;
+    const borne = (v: number) => Math.max(-1, Math.min(1, v));
+    const incliner = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      const { gamma, beta } = e;
+      cancelAnimationFrame(image);
+      image = requestAnimationFrame(() => {
+        sceneRef.current?.style.setProperty("--nx", borne(gamma / 25).toFixed(3));
+        sceneRef.current?.style.setProperty("--ny", borne((beta - 45) / 25).toFixed(3));
+      });
+    };
+    window.addEventListener("deviceorientation", incliner);
+    return () => {
+      cancelAnimationFrame(image);
+      window.removeEventListener("deviceorientation", incliner);
+    };
+  }, []);
+
+  const pencher = (nx: number, ny: number) => {
+    sceneRef.current?.style.setProperty("--nx", nx.toFixed(3));
+    sceneRef.current?.style.setProperty("--ny", ny.toFixed(3));
+  };
+
+  const debutGlisse = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    glisse.current = { x: e.clientX, id: e.pointerId, dx: 0 };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.classList.add("en-glisse");
+  };
+
+  const bouge = (e: React.PointerEvent<HTMLDivElement>) => {
+    const g = glisse.current;
+    if (g && g.id === e.pointerId) {
+      g.dx = e.clientX - g.x;
+      e.currentTarget.style.setProperty("--glisse", `${g.dx}px`);
+      return;
+    }
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    pencher(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
+  };
+
+  const finGlisse = (e: React.PointerEvent<HTMLDivElement>) => {
+    const g = glisse.current;
+    if (!g || g.id !== e.pointerId) return;
+    glisse.current = null;
+    e.currentTarget.classList.remove("en-glisse");
+    e.currentTarget.style.setProperty("--glisse", "0px");
+    if (g.dx < -60) pas(1);
+    else if (g.dx > 60) pas(-1);
   };
 
   const ajouterActif = () => {
@@ -229,7 +306,17 @@ export default function Boutique() {
 
       <main id="haut" className="boutique-principale">
         <section className="produit" aria-labelledby="nom-latte">
-          <div className="image-produit">
+          <div
+            ref={sceneRef}
+            className="image-produit"
+            style={{ "--sens": sens } as React.CSSProperties}
+            onPointerDown={debutGlisse}
+            onPointerMove={bouge}
+            onPointerUp={finGlisse}
+            onPointerCancel={finGlisse}
+            onPointerLeave={(e) => { if (e.pointerType === "mouse" && !glisse.current) pencher(0, 0); }}
+            onDragStart={(e) => e.preventDefault()}
+          >
             {/* Tous les gobelets restent montés : changer de latté ne recharge rien, il n'y a plus de blanc. */}
             {LATTES.map((l, index) => (
               <div key={l.id} className={index === latte ? "scene-latte scene-active" : "scene-latte"} aria-hidden={index !== latte}>
@@ -243,7 +330,7 @@ export default function Boutique() {
                     height={DIMENSIONS[g.nom] ?? 400}
                     sizes="(max-width: 760px) 26vw, 13vw"
                     loading="eager"
-                    style={{ "--x": `${g.x}%`, "--y": `${g.y}%`, "--l": `${g.l}%`, "--r": `${g.r}deg`, "--d": `${n * 70}ms` } as React.CSSProperties}
+                    style={{ "--x": `${g.x}%`, "--y": `${g.y}%`, "--l": `${g.l}%`, "--r": `${g.r}deg`, "--d": `${n * 70}ms`, "--p": `${12 + (n % 3) * 12}px` } as React.CSSProperties}
                   />
                 ))}
                 <Image
@@ -262,7 +349,7 @@ export default function Boutique() {
           </div>
 
           <div className="choix-lattes" aria-label="Choisir un latté">
-            <button className="fleche-latte" type="button" aria-label="Latté précédent" onClick={() => choisir((latte + LATTES.length - 1) % LATTES.length)}>
+            <button className="fleche-latte" type="button" aria-label="Latté précédent" onClick={() => pas(-1)}>
               <IconeFleche direction="gauche" />
             </button>
             <div className="rail-lattes">
@@ -279,7 +366,7 @@ export default function Boutique() {
                 </button>
               ))}
             </div>
-            <button className="fleche-latte" type="button" aria-label="Latté suivant" onClick={() => choisir((latte + 1) % LATTES.length)}>
+            <button className="fleche-latte" type="button" aria-label="Latté suivant" onClick={() => pas(1)}>
               <IconeFleche direction="droite" />
             </button>
           </div>
