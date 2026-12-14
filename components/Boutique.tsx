@@ -295,14 +295,14 @@ export default function Boutique() {
             {actif.mois && <p className="mois-produit">{actif.mois}</p>}
             <p className="description-produit">{actif.texte}</p>
             <button className="lien-details" type="button" onClick={() => setPanneau("ingredients")}>
-              <IconePlus /> Ingrédients et allergènes
+              <IconePlus /> Ingrédients, allergènes et lait d’avoine
             </button>
             <div className="achat-produit">
               {!actif.libre && (
                 <div className="quantite-produit" role="group" aria-label="Quantité">
-                  <button type="button" aria-label="Enlever un latté" disabled={quantite <= 1} onClick={() => setQuantite((q) => Math.max(1, q - 1))}>−</button>
+                  <button type="button" aria-label={`Un ${actif.nom} de moins`} disabled={quantite <= 1} onClick={() => setQuantite((q) => Math.max(1, q - 1))}>−</button>
                   <output aria-live="polite">{quantite}</output>
-                  <button type="button" aria-label="Ajouter un latté à la quantité" onClick={() => setQuantite((q) => Math.min(20, q + 1))}>+</button>
+                  <button type="button" aria-label={`Un ${actif.nom} de plus`} onClick={() => setQuantite((q) => Math.min(20, q + 1))}>+</button>
                 </div>
               )}
               <button className="ajouter-panier" type="button" onClick={ajouterActif}>
@@ -310,7 +310,7 @@ export default function Boutique() {
                 {!actif.libre && <strong>{fcfa(actif.prix * quantite)}</strong>}
               </button>
             </div>
-            <p className="livraison-courte">Livraison à Cotonou et Calavi · {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)}</p>
+            <p className="livraison-courte">Livré dès {DELAI} min · {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)} · MTN ou Moov Money</p>
           </div>
         </section>
 
@@ -474,7 +474,7 @@ function DetailsLatte({ latte, onAjouter }: { latte: Latte; onAjouter: () => voi
         <div><dt>Caféine</dt><dd>{latte.cafe}</dd></div>
         <div><dt>Allergènes</dt><dd>{latte.allergenes.join(", ")}</dd></div>
       </dl>
-      <p className="note-lait">Le lait classique est utilisé par défaut. Le lait d’avoine se choisit dans le panier.</p>
+      <p className="note-lait">Le lait classique est utilisé par défaut. Le lait d’avoine, sans lactose, se choisit dans le panier pour {fcfa(LAITS.find((l) => l.prix)?.prix ?? 0)} de plus.</p>
       <button type="button" className="ajouter-panier bouton-details" onClick={onAjouter}>
         <span>{latte.libre ? "Composer mon latté" : "Ajouter au panier"}</span>
         {!latte.libre && <strong>{fcfa(latte.prix)}</strong>}
@@ -564,7 +564,7 @@ function titrePanneau(panneau: Exclude<Panneau, null>, nom: string) {
   if (panneau === "histoire") return "Notre histoire";
   if (panneau === "faq") return "Questions";
   if (panneau === "lattes") return "Lattés";
-  if (panneau === "ingredients") return "Ingrédients et allergènes";
+  if (panneau === "ingredients") return "Ingrédients, allergènes et lait d’avoine";
   return nom;
 }
 

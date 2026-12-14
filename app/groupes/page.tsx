@@ -119,7 +119,7 @@ export default function Groupes() {
       <p>
         Dix lattés ou plus, livrés en une seule fois à l’heure de votre réunion ou de votre fête. Un prénom sur chaque
         gobelet, offert. Commandez la veille avant {heureEnClair(LIMITE_GROUPE)}, le paiement se fait en ligne, en une
-        fois.
+        fois, par MTN MoMo ou Moov Money.
       </p>
 
       <form className="groupe" onSubmit={payer}>
@@ -168,7 +168,7 @@ export default function Groupes() {
           </ul>
           <p>
             {gobelets} latté{gobelets > 1 ? "s" : ""} choisi{gobelets > 1 ? "s" : ""}.
-            {gobelets === 0 ? ` Minimum ${MINI_GROUPE} lattés.` : manque > 0 ? ` Encore ${manque} pour atteindre ${MINI_GROUPE}.` : ""}
+            {gobelets === 0 ? ` Choisissez au moins ${MINI_GROUPE} lattés.` : manque > 0 ? ` Ajoutez-en encore ${manque} pour arriver à ${MINI_GROUPE}.` : ""}
           </p>
           <p>Un latté composé à votre goût ? Notez-le dans les précisions, Esther vous rappelle.</p>
         </section>
@@ -325,7 +325,7 @@ export default function Groupes() {
             </p>
           )}
           <button className="bouton bouton-grand bouton-large" disabled={envoi || manque > 0}>
-            {envoi ? "Un instant…" : manque > 0 ? `Encore ${manque} latté${manque > 1 ? "s" : ""}` : `Payer ${fcfa(total + supplement + frais)}`}
+            {envoi ? "Un instant…" : manque > 0 ? `Ajoutez ${manque} latté${manque > 1 ? "s" : ""}` : `Payer ${fcfa(total + supplement + frais)}`}
           </button>
           {refus && (
             <p className="erreur" role="alert">
