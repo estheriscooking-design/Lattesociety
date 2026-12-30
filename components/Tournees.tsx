@@ -26,6 +26,8 @@ export default function Tournees({
 }) {
   const [etat, setEtat] = useState<{ quartier: string; zone: string; jours: Jour[] } | null>(null);
 
+  const [panne, setPanne] = useState("");
+
   useEffect(() => {
     if (!quartier) return;
     let fini = false;
@@ -34,9 +36,13 @@ export default function Tournees({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ quartier, groupe, perso }),
     })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { zone: string; jours: Jour[] } | null) => {
-        if (fini || !j) return;
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
+      .then((j: { zone: string; jours: Jour[] }) => {
+        if (fini) return;
+        setPanne("");
         setEtat({ quartier, ...j });
         // La première tournée qui a assez de place est proposée d'office
         const libre = (t: Jour["tournees"][number]) => t.places === null || t.places >= gobelets;
@@ -48,7 +54,9 @@ export default function Tournees({
         }
         onChoisir("", "");
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!fini) setPanne(quartier);
+      });
     return () => {
       fini = true;
     };
@@ -56,6 +64,12 @@ export default function Tournees({
   }, [quartier, gobelets, groupe, perso]);
 
   if (!quartier) return <p>Choisissez d’abord le quartier : les heures de livraison en dépendent.</p>;
+  if (panne === quartier)
+    return (
+      <p className="erreur" role="alert">
+        Les heures de livraison ne s’affichent pas pour le moment : la commande en ligne est momentanément indisponible.
+      </p>
+    );
   if (!etat || etat.quartier !== quartier) return <p>Un instant, on regarde les tournées.</p>;
   const duJour = etat.jours.find((x) => x.jour === jour) ?? etat.jours[0];
   if (!duJour) return <p className="erreur">Aucune tournée ouverte pour ce quartier cette semaine.</p>;
