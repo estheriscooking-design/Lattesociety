@@ -29,7 +29,7 @@ export const LATTES: Latte[] = [
     id: "banana-bread",
     nom: "Banana Bread Latté (BBL)",
     texte: "Café, lait glacé et banane mûre, avec une pointe de cannelle et de vanille, comme un banana bread.",
-    prix: 4500,
+    prix: 2000, // décidé par Jonathan le 30/12/2026
     sirop: "Banane",
     teinte: "#C9963F",
     haut: "#F4E3BE",
@@ -57,7 +57,7 @@ export const LATTES: Latte[] = [
     nom: "Creamy Cloud",
     base: "Base spéculoos",
     texte: "Café, lait et sirop spéculoos, sous un nuage de crème.",
-    prix: 4000,
+    prix: 2000, // décidé par Jonathan le 30/12/2026
     sirop: "Spéculoos",
     teinte: "#C28E55",
     haut: "#F6E7D0",
@@ -86,7 +86,7 @@ export const LATTES: Latte[] = [
     nom: "Brown Sugar Shaken Espresso",
     texte:
       "Espresso secoué avec du sucre roux et des glaçons, sirop vanille, allongé au lait.",
-    prix: 4000, // validé par Jonathan le 29/11/2026
+    prix: 2000, // décidé par Jonathan le 30/12/2026
     sirop: "Vanille",
     teinte: "#633A24",
     haut: "#B07C52",
@@ -274,7 +274,7 @@ export const HORAIRES: ({ ouverture: string; fermeture: string } | null)[] = [
 export const DELAI = 30;
 export const HORAIRES_TEXTE =
   "le lundi de 10 h à 19 h, du mardi au samedi de 15 h 30 à 19 h 30";
-export const CONTENANCE = "500 ml";
+export const CONTENANCE = "400 ml";
 
 const enMinutes = (h: string) => {
   const [a, b] = h.split(":").map(Number);
