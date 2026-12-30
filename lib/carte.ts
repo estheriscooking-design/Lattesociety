@@ -18,7 +18,7 @@ export type Latte = {
   fond: string; // couleur de la page quand ce latté est à l'écran
   // PROPOSITION DU 29/11/2026, À FAIRE VALIDER PAR ESTHER : d'après des recettes courantes.
   cafe: string; // ce qui réveille : café, théine ou rien
-  allergenes: string[]; // avec le lait classique ; le lait d'avoine retire le lait de vache
+  allergenes: string[]; // la crème des recettes contient du lait, même avec le lait d'avoine
 };
 
 // Carte du lancement, décidée par Jonathan le 29/11/2026 : six lattés, pour qu'il y ait moins de choix,
@@ -28,7 +28,7 @@ export const LATTES: Latte[] = [
   {
     id: "banana-bread",
     nom: "Banana Bread Latté (BBL)",
-    texte: "Café, lait glacé et banane mûre, avec une pointe de cannelle et de vanille, comme un banana bread.",
+    texte: "Café, lait glacé et banane mûre, avec une pointe de cannelle et de vanille, comme un banana bread, sous un nuage de crème.",
     prix: 2000, // décidé par Jonathan le 30/12/2026
     sirop: "Banane",
     teinte: "#C9963F",
@@ -85,7 +85,7 @@ export const LATTES: Latte[] = [
     id: "brown-sugar-shaken-espresso",
     nom: "Brown Sugar Shaken Espresso",
     texte:
-      "Espresso secoué avec du sucre roux et des glaçons, sirop vanille, allongé au lait.",
+      "Espresso secoué avec du sucre roux et des glaçons, sirop vanille, allongé au lait, sous un nuage de crème.",
     prix: 2000, // décidé par Jonathan le 30/12/2026
     sirop: "Vanille",
     teinte: "#633A24",
@@ -147,11 +147,17 @@ export const LATTES: Latte[] = [
 // Depuis le 30/12/2026 : Banana Bread, Creamy Cloud et Brown Sugar (décision de Jonathan).
 export const CARTE = LATTES.filter((l) => !l.masque);
 
+export const MOUSSES: Option[] = [
+  { id: "avec", nom: "Avec cold foam (un peu de lait)", prix: 0 },
+  { id: "sans", nom: "Sans cold foam", prix: 0 },
+];
+
 export type Option = { id: string; nom: string; prix: number | null };
 
 export const LAITS: Option[] = [
-  { id: "classique", nom: "Lait classique", prix: 0 },
-  { id: "vegetal", nom: "Lait d’avoine (sans lactose)", prix: 700 }, // 700 F décidé par Jonathan le 30/11/2026 (500 F ne couvrait plus le surcoût) ; toujours de l'avoine
+  { id: "classique", nom: "Lait entier", prix: 0 },
+  // L’avoine remplace le lait entier, pour les intolérants au lactose : on montre le prix de la boisson, pas un « supplément ».
+  { id: "vegetal", nom: "Lait d’avoine", prix: 500 }, // 500 F décidé par Jonathan le 30/12/2026
 ];
 
 // Le sucre ne change pas le prix. « Normal » n'est pas écrit dans la commande.
@@ -275,6 +281,8 @@ export const DELAI = 30;
 export const HORAIRES_TEXTE =
   "le lundi de 10 h à 19 h, du mardi au samedi de 15 h 30 à 19 h 30";
 export const CONTENANCE = "400 ml";
+// Vrai pour les trois lattés en vente (Jonathan, 30/12/2026)
+export const CREME = "crème incluse";
 
 const enMinutes = (h: string) => {
   const [a, b] = h.split(":").map(Number);
@@ -435,6 +443,7 @@ export type Ligne = {
   supplements: string[];
   quantite: number;
   sucre?: "moins";
+  mousse?: "sans"; // seulement avec le lait d’avoine : la cold foam est faite à la crème, donc au lait
 };
 
 export const cleLigne = (l: Omit<Ligne, "cle" | "quantite">) =>
@@ -444,6 +453,7 @@ export const cleLigne = (l: Omit<Ligne, "cle" | "quantite">) =>
     [...l.sirops].sort().join("+"),
     [...l.supplements].sort().join("+"),
     ...(l.sucre ? [l.sucre] : []),
+    ...(l.mousse ? ["sans-mousse"] : []),
   ].join("|");
 
 const trouve = (liste: Option[], id: string | null) =>
@@ -469,6 +479,7 @@ export function detailLigne(l: Ligne, avecLait = true): string {
     if (sirop) parts.push(`sirop ${sirop.nom.toLowerCase()}`);
   }
   for (const id of l.supplements) parts.push(trouve(SUPPLEMENTS, id)?.nom);
+  if (l.lait === "vegetal" && !LATTES.find((x) => x.id === l.latte)?.libre) parts.push(l.mousse ? "sans cold foam" : "avec cold foam");
   if (l.sucre === "moins") parts.push("moins sucré");
   return parts.filter(Boolean).join(", ");
 }

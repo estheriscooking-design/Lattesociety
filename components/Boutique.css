@@ -873,6 +873,10 @@
   .cote-recu .recu { width: 100%; transform: rotate(1deg); }
 }
 
+.choix-lait .laits + .laits {
+  margin-top: 6px;
+}
+
 /* Un prix ne se coupe pas en deux sur les écrans étroits */
 .ajouter-panier strong {
   white-space: nowrap;

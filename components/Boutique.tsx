@@ -10,7 +10,9 @@ import Commande from "./Commande";
 import { mesurer } from "@/lib/mesure";
 import {
   CONTENANCE,
+  CREME,
   LAITS,
+  MOUSSES,
   CARTE,
   LATTES,
   LIVRAISON,
@@ -44,6 +46,9 @@ const GOBELET: Record<string, number> = {
 export default function Boutique() {
   const [latte, setLatte] = useState(0);
   const [quantite, setQuantite] = useState(1);
+  const [lait, setLait] = useState("classique");
+  const [mousse, setMousse] = useState("avec");
+  const sansMousse = lait === "vegetal" && mousse === "sans" ? ("sans" as const) : undefined;
   const [panneau, setPanneau] = useState<Panneau>(null);
   const [panier, setPanier] = useState<Ligne[]>([]);
   const [compose, setCompose] = useState(false);
@@ -165,7 +170,7 @@ export default function Boutique() {
       setCompose(true);
       return;
     }
-    ajouter({ latte: actif.id, lait: "classique", sirops: [], supplements: [], quantite });
+    ajouter({ latte: actif.id, lait, sirops: [], supplements: [], quantite, mousse: sansMousse });
     mesurer(`ajout:${actif.id}`);
     setQuantite(1);
   };
@@ -198,7 +203,7 @@ export default function Boutique() {
       setCompose(true);
       return;
     }
-    const ligne = { latte: actif.id, lait: "classique", sirops: [], supplements: [], quantite: 1 };
+    const ligne = { latte: actif.id, lait, sirops: [], supplements: [], quantite: 1, mousse: sansMousse };
     setPanier([{ ...ligne, cle: cleLigne(ligne) }]);
     setOuvert(true);
   };
@@ -292,14 +297,15 @@ export default function Boutique() {
           </div>
 
           <div className="fiche-produit">
-            <p className="format-produit">Latté glacé · {CONTENANCE}</p>
+            <p className="format-produit">Latté glacé · {CONTENANCE} · {CREME}</p>
             <h1 id="nom-latte">{actif.nom}</h1>
             {actif.mois && <p className="mois-produit">{actif.mois}</p>}
             {actif.base && <p className="base-produit">{actif.base}</p>}
             <p className="description-produit">{actif.texte}</p>
             <button className="lien-details" type="button" onClick={() => setPanneau("ingredients")}>
-              <IconePlus /> Ingrédients, allergènes et lait d’avoine
+              <IconePlus /> Ingrédients et allergènes
             </button>
+            {!actif.libre && <ChoixLait prix={actif.prix} lait={lait} onChange={setLait} mousse={mousse} onMousse={setMousse} />}
             <div className="achat-produit">
               {!actif.libre && (
                 <div className="quantite-produit" role="group" aria-label="Quantité">
@@ -310,7 +316,7 @@ export default function Boutique() {
               )}
               <button className="ajouter-panier" type="button" onClick={ajouterActif}>
                 <span>{actif.libre ? "Composer mon latté" : "Ajouter au panier"}</span>
-                {!actif.libre && <strong>{fcfa(actif.prix * quantite)}</strong>}
+                {!actif.libre && <strong>{fcfa(prixAvec(actif.prix, lait) * quantite)}</strong>}
               </button>
             </div>
             <p className="livraison-courte">Tournées à heure fixe · {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)} · MTN ou Moov Money</p>
@@ -404,6 +410,7 @@ export default function Boutique() {
             {panneau === "ingredients" && (
               <DetailsLatte
                 latte={actif}
+                lait={lait}
                 onAjouter={() => { ajouterActif(); panneauRef.current?.close(); }}
               />
             )}
@@ -427,7 +434,7 @@ export default function Boutique() {
                 </details>
                 <details>
                   <summary>Quel lait puis-je choisir ?<IconePlus /></summary>
-                  <p>Le lait classique est inclus. Vous pouvez choisir moins de sucre, ou le lait d’avoine, dans votre panier. L’avoine coûte {fcfa(LAITS.find((l) => l.prix)?.prix ?? 0)} de plus.</p>
+                  <p>Lait entier, ou lait d’avoine pour les intolérants au lactose : le prix de chaque boisson s’affiche au choix. La crème (cold foam) contient du lait : avec l’avoine, vous pouvez la retirer. Le sucre se règle dans le panier.</p>
                 </details>
                 <details>
                   <summary>Comment commander pour un groupe ?<IconePlus /></summary>
@@ -463,7 +470,33 @@ export default function Boutique() {
   );
 }
 
-function DetailsLatte({ latte, onAjouter }: { latte: Latte; onAjouter: () => void }) {
+const prixAvec = (prix: number, lait: string) => prix + (LAITS.find((l) => l.id === lait)?.prix ?? 0);
+
+// Le lait fait partie de la boisson : on montre le prix de chaque version, pas un « supplément ».
+function ChoixLait({ prix, lait, onChange, mousse, onMousse }: { prix: number; lait: string; onChange: (id: string) => void; mousse: string; onMousse: (id: string) => void }) {
+  return (
+    <div className="choix-lait">
+      <div className="laits" role="group" aria-label="Quel lait ?">
+        {LAITS.map((o) => (
+          <button key={o.id} type="button" className={lait === o.id ? "lait lait-choisi" : "lait"} aria-pressed={lait === o.id} onClick={() => onChange(o.id)}>
+            {o.nom} · {fcfa(prixAvec(prix, o.id))}
+          </button>
+        ))}
+      </div>
+      {lait === "vegetal" && (
+        <div className="laits" role="group" aria-label="Cold foam">
+          {MOUSSES.map((o) => (
+            <button key={o.id} type="button" className={mousse === o.id ? "lait lait-choisi" : "lait"} aria-pressed={mousse === o.id} onClick={() => onMousse(o.id)}>
+              {o.nom}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DetailsLatte({ latte, lait, onAjouter }: { latte: Latte; lait: string; onAjouter: () => void }) {
   return (
     <div className="details-latte">
       <div className="resume-latte">
@@ -477,10 +510,10 @@ function DetailsLatte({ latte, onAjouter }: { latte: Latte; onAjouter: () => voi
         <div><dt>Caféine</dt><dd>{latte.cafe}</dd></div>
         <div><dt>Allergènes</dt><dd>{latte.allergenes.join(", ")}</dd></div>
       </dl>
-      <p className="note-lait">Le lait classique est utilisé par défaut. Le lait d’avoine, sans lactose, se choisit dans le panier pour {fcfa(LAITS.find((l) => l.prix)?.prix ?? 0)} de plus.</p>
+      <p className="note-lait">La crème est incluse et contient du lait. Avec le lait d’avoine, vous pouvez la retirer. L’avoine peut contenir du gluten.</p>
       <button type="button" className="ajouter-panier bouton-details" onClick={onAjouter}>
         <span>{latte.libre ? "Composer mon latté" : "Ajouter au panier"}</span>
-        {!latte.libre && <strong>{fcfa(latte.prix)}</strong>}
+        {!latte.libre && <strong>{fcfa(prixAvec(latte.prix, lait))}</strong>}
       </button>
     </div>
   );
@@ -567,7 +600,7 @@ function titrePanneau(panneau: Exclude<Panneau, null>, nom: string) {
   if (panneau === "histoire") return "Notre histoire";
   if (panneau === "faq") return "Questions";
   if (panneau === "lattes") return "Lattés";
-  if (panneau === "ingredients") return "Ingrédients, allergènes et lait d’avoine";
+  if (panneau === "ingredients") return "Ingrédients et allergènes";
   return nom;
 }
 

@@ -22,6 +22,15 @@ import {
 
 const CARTE = EN_VENTE.filter((l) => !l.libre);
 
+const VERSIONS = LAITS.flatMap((lait) =>
+  lait.id === "vegetal"
+    ? [
+        { id: lait.id, nom: lait.nom, prix: lait.prix, lait: lait.id, mousse: undefined },
+        { id: "vegetal-sans", nom: `${lait.nom}, sans cold foam`, prix: lait.prix, lait: lait.id, mousse: "sans" as const },
+      ]
+    : [{ id: lait.id, nom: lait.nom, prix: lait.prix, lait: lait.id, mousse: undefined }],
+);
+
 const provenance = () => {
   try {
     return sessionStorage.getItem("latte-society-source") ?? "direct";
@@ -70,10 +79,10 @@ export default function Groupes() {
   });
 
   const lignes: Ligne[] = CARTE.flatMap((latte) =>
-    LAITS.flatMap((lait) => {
+    VERSIONS.flatMap((lait) => {
       const quantite = quantites[`${latte.id}|${lait.id}`] ?? 0;
       if (!quantite) return [];
-      const l = { latte: latte.id, lait: lait.id, sirops: [], supplements: [], quantite };
+      const l = { latte: latte.id, lait: lait.lait, mousse: lait.mousse, sirops: [], supplements: [], quantite };
       return [{ ...l, cle: cleLigne(l) }];
     }),
   );
@@ -131,16 +140,14 @@ export default function Groupes() {
                 <span className="ligne-couleur" style={{ background: latte.teinte }} aria-hidden="true" />
                 <div className="ligne-texte">
                   <strong>{latte.nom}</strong>
-                  <span>{fcfa(latte.prix)}</span>
                 </div>
                 <div className="groupe-laits">
-                  {LAITS.map((lait) => {
+                  {VERSIONS.map((lait) => {
                     const cle = `${latte.id}|${lait.id}`;
                     return (
                       <div key={lait.id} className="groupe-lait">
                         <span>
-                          {lait.nom}
-                          {lait.prix ? `, + ${fcfa(lait.prix)}` : ""}
+                          {lait.nom} · {fcfa(latte.prix + (lait.prix ?? 0))}
                         </span>
                         <div className="compteur">
                           <button
@@ -166,6 +173,7 @@ export default function Groupes() {
               </li>
             ))}
           </ul>
+          <p>Crème incluse. La crème (cold foam) contient du lait.</p>
           <p>
             {gobelets} latté{gobelets > 1 ? "s" : ""} choisi{gobelets > 1 ? "s" : ""}.
             {gobelets === 0 ? ` Choisissez au moins ${MINI_GROUPE} lattés.` : manque > 0 ? ` Ajoutez-en encore ${manque} pour arriver à ${MINI_GROUPE}.` : ""}

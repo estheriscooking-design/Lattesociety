@@ -126,7 +126,8 @@ export function preparerCommande(corps: Record<string, unknown>): Commande | str
     if (sirops.length > MAX_SIROPS || supplements.length > MAX_DESSUS)
       return `Le latté composé accepte ${MAX_SIROPS} sirops et ${MAX_DESSUS} dessus au plus.`;
     const sucre = b.sucre === "moins" ? ("moins" as const) : undefined;
-    const l = { latte: latte.id, lait, sirops, supplements, quantite, sucre };
+    const mousse = lait === "vegetal" && !latte.libre && b.mousse === "sans" ? ("sans" as const) : undefined;
+    const l = { latte: latte.id, lait, sirops, supplements, quantite, sucre, mousse };
     lignes.push({ ...l, cle: cleLigne(l) });
   }
   if (lignes.length === 0) return "Votre commande est vide.";

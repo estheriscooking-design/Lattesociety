@@ -6,6 +6,7 @@ import Tournees from "@/components/Tournees";
 import { mesurer } from "@/lib/mesure";
 import {
   LAITS,
+  MOUSSES,
   LATTES,
   QUARTIERS,
   SUCRES,
@@ -161,7 +162,8 @@ export default function Commande({
     setPanier((p) => {
       const ligne = p.find((l) => l.cle === cle);
       if (!ligne || ligne.lait === lait) return p;
-      const nouvelle = { ...ligne, lait, cle: cleLigne({ ...ligne, lait }) };
+      const mousse = lait === "vegetal" ? ligne.mousse : undefined;
+      const nouvelle = { ...ligne, lait, mousse, cle: cleLigne({ ...ligne, lait, mousse }) };
       const jumelle = p.find((l) => l.cle === nouvelle.cle);
       if (jumelle)
         return p.flatMap((l) =>
@@ -170,6 +172,19 @@ export default function Commande({
             : l.cle === nouvelle.cle
               ? [{ ...l, quantite: l.quantite + ligne.quantite }]
               : [l],
+        );
+      return p.map((l) => (l.cle === cle ? nouvelle : l));
+    });
+
+  const changerMousse = (cle: string, choix: string) =>
+    setPanier((p) => {
+      const ligne = p.find((l) => l.cle === cle);
+      const mousse = choix === "sans" ? ("sans" as const) : undefined;
+      if (!ligne || ligne.mousse === mousse) return p;
+      const nouvelle = { ...ligne, mousse, cle: cleLigne({ ...ligne, mousse }) };
+      if (p.some((l) => l.cle === nouvelle.cle))
+        return p.flatMap((l) =>
+          l.cle === cle ? [] : l.cle === nouvelle.cle ? [{ ...l, quantite: l.quantite + ligne.quantite }] : [l],
         );
       return p.map((l) => (l.cle === cle ? nouvelle : l));
     });
@@ -297,11 +312,25 @@ export default function Commande({
                               aria-pressed={l.lait === o.id}
                               onClick={() => changerLait(l.cle, o.id)}
                             >
-                              {o.nom}
-                              {o.prix ? `, + ${fcfa(o.prix)}` : ""}
+                              {o.nom} · {fcfa(latte.prix + (o.prix ?? 0))}
                             </button>
                           ))}
                         </span>
+                        {l.lait === "vegetal" && !latte.libre && (
+                          <span className="laits" role="group" aria-label={`Cold foam du ${latte.nom}`}>
+                            {MOUSSES.map((o) => (
+                              <button
+                                key={o.id}
+                                type="button"
+                                className={(l.mousse ?? "avec") === o.id ? "lait lait-choisi" : "lait"}
+                                aria-pressed={(l.mousse ?? "avec") === o.id}
+                                onClick={() => changerMousse(l.cle, o.id)}
+                              >
+                                {o.nom}
+                              </button>
+                            ))}
+                          </span>
+                        )}
                         <span className="laits" role="group" aria-label={`Sucre du ${latte.nom}`}>
                           {SUCRES.map((o) => (
                             <button
