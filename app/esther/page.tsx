@@ -9,6 +9,7 @@ import { LATTES, detailLigne, fcfa, type Ligne } from "@/lib/carte";
 type Statut =
   "attente" | "payee" | "preparation" | "en-route" | "livree" | "annulee";
 type Commande = {
+  remarque?: string;
   id: string;
   numero: string;
   creeLe: string;
@@ -378,6 +379,7 @@ export default function Esther() {
                       <a href={`tel:${c.telephone}`}>{c.telephone}</a>
                     </p>
                   )}
+                  {c.remarque && <p>Remarque : {c.remarque}</p>}
                   {c.groupe && (
                     <p>
                       Commande de groupe : <strong>{c.groupe.societe}</strong>.

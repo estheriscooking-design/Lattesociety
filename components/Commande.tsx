@@ -3,10 +3,12 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Tournees from "@/components/Tournees";
+import { mesurer } from "@/lib/mesure";
 import {
   LAITS,
   LATTES,
   QUARTIERS,
+  SUCRES,
   cleLigne,
   detailLigne,
   fcfa,
@@ -59,6 +61,7 @@ export default function Commande({
         ? garde.quartier
         : "",
       lieu: garde.lieu,
+      remarque: "",
       quand: "plus-tard",
       jour: "",
       heure: "",
@@ -171,6 +174,24 @@ export default function Commande({
       return p.map((l) => (l.cle === cle ? nouvelle : l));
     });
 
+  const changerSucre = (cle: string, choix: string) =>
+    setPanier((p) => {
+      const ligne = p.find((l) => l.cle === cle);
+      const sucre = choix === "moins" ? ("moins" as const) : undefined;
+      if (!ligne || ligne.sucre === sucre) return p;
+      const nouvelle = { ...ligne, sucre, cle: cleLigne({ ...ligne, sucre }) };
+      if (p.some((l) => l.cle === nouvelle.cle))
+        return p.flatMap((l) =>
+          l.cle === cle ? [] : l.cle === nouvelle.cle ? [{ ...l, quantite: l.quantite + ligne.quantite }] : [l],
+        );
+      return p.map((l) => (l.cle === cle ? nouvelle : l));
+    });
+
+  const ville = QUARTIERS.find((q) => q.nom === f.quartier)?.ville;
+  useEffect(() => {
+    if (ville && etape === "livraison") mesurer(`zone:${ville}`);
+  }, [ville, etape]);
+
   const gobelets = panier.reduce((n, l) => n + l.quantite, 0);
   const large = etape !== "panier"; // sur ordinateur, le reçu se tient à côté du formulaire
   const premier = LATTES.find((x) => x.id === panier[0]?.latte);
@@ -190,6 +211,7 @@ export default function Commande({
               {jourEnClair(f.jour)}, vers {heureEnClair(f.heure)}.
             </p>
             <p>{f.lieu}</p>
+            {f.remarque && <p>Remarque : {f.remarque}</p>}
             {f.cadeau && f.mot && <p className="mot">« {f.mot} »</p>}
           </div>
         ) : null
@@ -277,6 +299,19 @@ export default function Commande({
                             >
                               {o.nom}
                               {o.prix ? `, + ${fcfa(o.prix)}` : ""}
+                            </button>
+                          ))}
+                        </span>
+                        <span className="laits" role="group" aria-label={`Sucre du ${latte.nom}`}>
+                          {SUCRES.map((o) => (
+                            <button
+                              key={o.id}
+                              type="button"
+                              className={(l.sucre ?? "normal") === o.id ? "lait lait-choisi" : "lait"}
+                              aria-pressed={(l.sucre ?? "normal") === o.id}
+                              onClick={() => changerSucre(l.cle, o.id)}
+                            >
+                              {o.nom}
                             </button>
                           ))}
                         </span>
@@ -407,6 +442,10 @@ export default function Commande({
                     placeholder="Rue et repères : la pharmacie en face, le portail vert, le bureau au 2e étage."
                     {...champ("lieu")}
                   />
+                </label>
+                <label className="champ">
+                  Remarque (facultatif)
+                  <textarea rows={2} maxLength={300} placeholder="Bureau, plusieurs personnes : qui prend quoi." {...champ("remarque")} />
                 </label>
                 <Tournees
                   quartier={f.quartier}

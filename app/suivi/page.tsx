@@ -4,7 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
-import { LATTES, fcfa } from "@/lib/carte";
+import { LATTES, WHATSAPP, fcfa } from "@/lib/carte";
 import BadgeEsther from "@/components/BadgeEsther";
 import "./recu.css";
 
@@ -255,6 +255,19 @@ export default function Suivi() {
 
               <button className="bouton bouton-grand">Envoyer mon avis</button>
             </form>
+          )}
+
+          {/* Caché tant qu'Esther n'a pas donné son numéro (WHATSAPP dans lib/carte.ts). */}
+          {WHATSAPP && etape && (
+            <a
+              className="lien"
+              href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+                [`Bonjour Esther, ma commande ${vue.numero} :`, ...vue.lignes.map((l) => `${l.quantite} × ${l.nom} (${l.detail.toLowerCase()})`)].join("\n"),
+              )}`}
+              rel="noopener noreferrer"
+            >
+              Envoyer le récapitulatif à Esther sur WhatsApp
+            </a>
           )}
 
           <section className="suivi-detail recu-suivi">

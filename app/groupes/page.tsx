@@ -7,7 +7,7 @@ import { useState } from "react";
 import Tournees from "@/components/Tournees";
 import {
   LAITS,
-  LATTES,
+  CARTE as EN_VENTE,
   LIMITE_GROUPE,
   MINI_GROUPE,
   PERSONNALISATIONS,
@@ -20,7 +20,7 @@ import {
   type Ligne,
 } from "@/lib/carte";
 
-const CARTE = LATTES.filter((l) => !l.libre);
+const CARTE = EN_VENTE.filter((l) => !l.libre);
 
 const provenance = () => {
   try {
@@ -170,7 +170,6 @@ export default function Groupes() {
             {gobelets} latté{gobelets > 1 ? "s" : ""} choisi{gobelets > 1 ? "s" : ""}.
             {gobelets === 0 ? ` Choisissez au moins ${MINI_GROUPE} lattés.` : manque > 0 ? ` Ajoutez-en encore ${manque} pour arriver à ${MINI_GROUPE}.` : ""}
           </p>
-          <p>Un latté composé à votre goût ? Notez-le dans les précisions, Esther vous rappelle.</p>
         </section>
 
         <section className="suivi-detail">

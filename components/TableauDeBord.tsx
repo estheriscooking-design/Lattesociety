@@ -13,6 +13,8 @@ type Donnees = Statistiques & {
     paniers: number;
     avant: number;
     sources: { nom: string; n: number }[];
+    ajouts: { nom: string; n: number }[];
+    zones: { nom: string; n: number }[];
   };
 };
 
@@ -193,6 +195,16 @@ export default function TableauDeBord() {
       </section>
 
       <div className="graphes">
+        <Barres
+          titre="Les parfums mis au panier"
+          lignes={d.visites.ajouts}
+          vide="Aucun latté ajouté sur cette période."
+        />
+        <Barres
+          titre="La ville choisie à la livraison"
+          lignes={d.visites.zones}
+          vide="Aucun quartier choisi sur cette période."
+        />
         <Barres
           titre="D’où viennent les visites"
           lignes={d.visites.sources}

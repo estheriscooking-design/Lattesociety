@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   CAPACITE,
+  CARTE,
   LAITS,
   LATTES,
   MINI_GROUPE,
@@ -39,6 +40,7 @@ export type Commande = {
   cadeau: { nom: string; telephone: string; mot: string } | null;
   quartier: string;
   lieu: string;
+  remarque?: string; // ce que le client précise pour Esther (bureau, qui prend quoi)
   quand: "vite" | { jour: string; heure: string };
   sousTotal: number;
   frais: number;
@@ -114,7 +116,7 @@ export function preparerCommande(corps: Record<string, unknown>): Commande | str
   const brutes = Array.isArray(corps.lignes) ? corps.lignes.slice(0, 30) : [];
   const lignes: Ligne[] = [];
   for (const b of brutes as Record<string, unknown>[]) {
-    const latte = LATTES.find((l) => l.id === b?.latte);
+    const latte = CARTE.find((l) => l.id === b?.latte);
     if (!latte) return "Un latté de votre commande n’est plus à la carte. Rechargez la page.";
     const quantite = Math.floor(Number(b.quantite));
     if (!(quantite >= 1 && quantite <= (enGroupe ? 100 : 20))) return "La quantité d’un latté n’est pas valable.";
@@ -123,7 +125,8 @@ export function preparerCommande(corps: Record<string, unknown>): Commande | str
     const supplements = latte.libre ? ids(b.supplements, SUPPLEMENTS) : [];
     if (sirops.length > MAX_SIROPS || supplements.length > MAX_DESSUS)
       return `Le latté composé accepte ${MAX_SIROPS} sirops et ${MAX_DESSUS} dessus au plus.`;
-    const l = { latte: latte.id, lait, sirops, supplements, quantite };
+    const sucre = b.sucre === "moins" ? ("moins" as const) : undefined;
+    const l = { latte: latte.id, lait, sirops, supplements, quantite, sucre };
     lignes.push({ ...l, cle: cleLigne(l) });
   }
   if (lignes.length === 0) return "Votre commande est vide.";
@@ -187,6 +190,7 @@ export function preparerCommande(corps: Record<string, unknown>): Commande | str
     cadeau,
     quartier: quartier.nom,
     lieu,
+    remarque: texte(corps.remarque, 300),
     quand,
     sousTotal,
     frais: quartier.frais,

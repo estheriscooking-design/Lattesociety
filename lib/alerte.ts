@@ -27,6 +27,7 @@ export function texteAlerte(c: Commande, origine = process.env.SITE_URL ?? "") {
       : `${c.nom}, ${c.telephone}`,
     ...(c.cadeau?.mot ? [`Mot : « ${c.cadeau.mot} »`] : []),
     `${c.quartier}. ${c.lieu}`,
+    ...(c.remarque ? [`Remarque : ${c.remarque}`] : []),
     ...(c.groupe?.facture ? ["Facture demandée."] : []),
     ...(c.groupe?.perso?.type === "prenoms" ? [`Prénoms sur les gobelets : ${c.groupe.perso.prenoms.split(/\n+/).join(", ")}`] : []),
     ...(c.groupe?.perso?.type === "autocollant"

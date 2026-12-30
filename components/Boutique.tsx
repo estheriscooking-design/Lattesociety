@@ -7,13 +7,14 @@ import "./Boutique.css";
 import BadgeEsther from "./BadgeEsther";
 import { INGREDIENTS } from "@/lib/ingredients";
 import Commande from "./Commande";
+import { mesurer } from "@/lib/mesure";
 import {
   CONTENANCE,
   LAITS,
+  CARTE,
   LATTES,
   LIVRAISON,
   HORAIRES_TEXTE,
-  DELAI,
   MAX_DESSUS,
   MAX_SIROPS,
   SIROPS,
@@ -60,10 +61,10 @@ export default function Boutique() {
       const brut = localStorage.getItem(CLE);
       // Le panier stocké ne se lit qu'après l'hydratation; attendre avant de le réenregistrer.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (brut) setPanier(JSON.parse(brut));
+      if (brut) setPanier((JSON.parse(brut) as Ligne[]).filter((l) => CARTE.some((x) => x.id === l.latte)));
       setSuivi(localStorage.getItem("latte-society-suivi"));
       const avant = JSON.parse(localStorage.getItem("latte-society-derniere") ?? "[]") as Ligne[];
-      setDerniere(avant.filter((l) => LATTES.some((x) => x.id === l.latte)));
+      setDerniere(avant.filter((l) => CARTE.some((x) => x.id === l.latte)));
     } catch {}
     setCharge(true);
   }, []);
@@ -108,7 +109,7 @@ export default function Boutique() {
 
   const total = panier.reduce((s, l) => s + prixLigne(l), 0);
   const nombre = panier.reduce((s, l) => s + l.quantite, 0);
-  const actif = LATTES[latte];
+  const actif = CARTE[latte];
 
   const choisir = (index: number) => {
     if (index !== latte) setSens(index > latte ? 1 : -1);
@@ -119,7 +120,7 @@ export default function Boutique() {
   // Un pas vers le latté suivant (1) ou précédent (-1) : flèches, glissement, clavier.
   const pas = useCallback((delta: number) => {
     setSens(delta);
-    setLatte((l) => (l + delta + LATTES.length) % LATTES.length);
+    setLatte((l) => (l + delta + CARTE.length) % CARTE.length);
     setQuantite(1);
   }, []);
 
@@ -165,6 +166,7 @@ export default function Boutique() {
       return;
     }
     ajouter({ latte: actif.id, lait: "classique", sirops: [], supplements: [], quantite });
+    mesurer(`ajout:${actif.id}`);
     setQuantite(1);
   };
 
@@ -236,7 +238,7 @@ export default function Boutique() {
             onDragStart={(e) => e.preventDefault()}
           >
             {/* Tous les gobelets restent montés : changer de latté ne recharge rien, il n'y a plus de blanc. */}
-            {LATTES.map((l, index) => (
+            {CARTE.map((l, index) => (
               <div key={l.id} className={index === latte ? "scene-latte scene-active" : "scene-latte"} aria-hidden={index !== latte}>
                 {(INGREDIENTS[l.id] ?? []).map((g, n) => (
                   <Image
@@ -271,7 +273,7 @@ export default function Boutique() {
               <IconeFleche direction="gauche" />
             </button>
             <div className="rail-lattes">
-              {LATTES.map((l, index) => (
+              {CARTE.map((l, index) => (
                 <button
                   key={l.id}
                   type="button"
@@ -293,6 +295,7 @@ export default function Boutique() {
             <p className="format-produit">Latté glacé · {CONTENANCE}</p>
             <h1 id="nom-latte">{actif.nom}</h1>
             {actif.mois && <p className="mois-produit">{actif.mois}</p>}
+            {actif.base && <p className="base-produit">{actif.base}</p>}
             <p className="description-produit">{actif.texte}</p>
             <button className="lien-details" type="button" onClick={() => setPanneau("ingredients")}>
               <IconePlus /> Ingrédients, allergènes et lait d’avoine
@@ -310,7 +313,7 @@ export default function Boutique() {
                 {!actif.libre && <strong>{fcfa(actif.prix * quantite)}</strong>}
               </button>
             </div>
-            <p className="livraison-courte">Livré dès {DELAI} min · {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)} · MTN ou Moov Money</p>
+            <p className="livraison-courte">Tournées à heure fixe · {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)} · MTN ou Moov Money</p>
           </div>
         </section>
 
@@ -346,7 +349,7 @@ export default function Boutique() {
         >
           <div className="panneau-entete">
             <h2 id="titre-panneau">{titrePanneau(panneau, actif.nom)}</h2>
-            {panneau === "lattes" && <span className="pastille-titre" aria-label={`${LATTES.length} lattés`}>{LATTES.length}</span>}
+            {panneau === "lattes" && <span className="pastille-titre" aria-label={`${CARTE.length} lattés`}>{CARTE.length}</span>}
             <button type="button" className="fermer-panneau" aria-label="Fermer" onClick={() => panneauRef.current?.close()}>
               <IconeFermer />
             </button>
@@ -364,7 +367,7 @@ export default function Boutique() {
             )}
             {panneau === "lattes" && (
               <ul className="liste-lattes">
-                {LATTES.map((l, index) => (
+                {CARTE.map((l, index) => (
                   <li key={l.id}>
                     <button
                       type="button"
@@ -388,12 +391,12 @@ export default function Boutique() {
               <div className="histoire-boutique">
                 {/* Trois gobelets posés sur un bloc de couleur, comme une vitrine. */}
                 <div className="vitrine-histoire" aria-hidden="true">
-                  {["ube", "brown-sugar-shaken-espresso", "matcha"].map((id) => (
+                  {["banana-bread", "cookies-butter-cloud", "brown-sugar-shaken-espresso"].map((id) => (
                     <Image key={id} src={`/lattes/photo/${id}.webp`} alt="" width={GOBELET[id] ?? 440} height={760} sizes="(max-width: 700px) 30vw, 150px" />
                   ))}
                 </div>
                 <h3>Des lattés faits à la main, à Cotonou.</h3>
-                <p>The Latte Society, c’est la carte de lattés glacés d’Esther. Chaque boisson est préparée au moment de la commande : ube, banana bread, spéculoos, matcha, ou le latté que vous composez.</p>
+                <p>The Latte Society, c’est la carte de lattés glacés d’Esther. Chaque boisson est préparée au moment de la commande : banana bread, spéculoos ou sucre roux.</p>
                 <p>Vous choisissez votre latté, Esther le prépare, et il arrive frais chez vous à Cotonou ou à Abomey-Calavi.</p>
                 <button type="button" className="ajouter-panier bouton-panneau" onClick={() => setPanneau("lattes")}>Découvrir les lattés</button>
               </div>
@@ -412,7 +415,7 @@ export default function Boutique() {
                 </details>
                 <details>
                   <summary>Quand arrive ma commande ?<IconePlus /></summary>
-                  <p>Choisissez un créneau disponible pendant la commande. Esther livre {HORAIRES_TEXTE}; comptez au moins {DELAI} minutes entre votre commande et la livraison.</p>
+                  <p>Esther livre {HORAIRES_TEXTE}, en tournées à heure fixe. Vous choisissez votre heure en commandant. Les commandes d’une même zone partent ensemble, à Cotonou comme à Abomey-Calavi.</p>
                 </details>
                 <details>
                   <summary>Combien coûte la livraison ?<IconePlus /></summary>
@@ -424,7 +427,7 @@ export default function Boutique() {
                 </details>
                 <details>
                   <summary>Quel lait puis-je choisir ?<IconePlus /></summary>
-                  <p>Le lait classique est inclus. Vous pouvez choisir le lait d’avoine dans votre panier pour {fcfa(LAITS.find((l) => l.prix)?.prix ?? 0)} de plus.</p>
+                  <p>Le lait classique est inclus. Vous pouvez choisir moins de sucre, ou le lait d’avoine, dans votre panier. L’avoine coûte {fcfa(LAITS.find((l) => l.prix)?.prix ?? 0)} de plus.</p>
                 </details>
                 <details>
                   <summary>Comment commander pour un groupe ?<IconePlus /></summary>

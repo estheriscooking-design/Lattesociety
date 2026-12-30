@@ -10,6 +10,8 @@ export type Latte = {
   sirop: string | null; // le sirop de la recette, qu'on ne change pas ; null = pas encore précisé
   libre?: boolean; // le latté à composer : le seul où l'on choisit sirops et dessus
   mois?: string; // la saveur du mois : petite étiquette au-dessus du nom
+  base?: string; // ce qui fait le goût, dit sous le nom quand le nom seul ne le dit pas
+  masque?: boolean; // retiré de la vente, gardé pour le ressortir (et pour lire les anciennes commandes)
   teinte: string; // couleur franche du latté : pastille, couronne, panier
   haut: string; // couleur du haut du gobelet
   bas: string; // couleur du fond du gobelet
@@ -25,7 +27,7 @@ export type Latte = {
 export const LATTES: Latte[] = [
   {
     id: "banana-bread",
-    nom: "Banana Bread Latté",
+    nom: "Banana Bread Latté (BBL)",
     texte: "Café, lait glacé et banane mûre, avec une pointe de cannelle et de vanille, comme un banana bread.",
     prix: 4500,
     sirop: "Banane",
@@ -38,6 +40,7 @@ export const LATTES: Latte[] = [
   },
   {
     id: "cinnamon-roll",
+    masque: true,
     nom: "Cinnamon Roll Latté",
     texte: "Café, lait glacé, cannelle et sucre roux, sous un nuage de crème à la cannelle.",
     prix: 4000,
@@ -51,19 +54,21 @@ export const LATTES: Latte[] = [
   },
   {
     id: "cookies-butter-cloud",
-    nom: "Cookie Butter Cloud Latté",
+    nom: "Creamy Cloud",
+    base: "Base spéculoos",
     texte: "Café, lait et sirop spéculoos, sous un nuage de crème.",
     prix: 4000,
     sirop: "Spéculoos",
     teinte: "#C28E55",
     haut: "#F6E7D0",
     bas: "#C28E55",
-    fond: "#F8DDB8",
+    fond: "#FBE6D4",
     cafe: "Avec café",
     allergenes: ["lait", "gluten (spéculoos)"],
   },
   {
     id: "matcha",
+    masque: true,
     nom: "Matcha Latté",
     texte: "Thé matcha fouetté et sirop vanille, versés sur du lait glacé.",
     prix: 4500,
@@ -86,12 +91,13 @@ export const LATTES: Latte[] = [
     teinte: "#633A24",
     haut: "#B07C52",
     bas: "#633A24",
-    fond: "#EBC7A2",
+    fond: "#E3B484",
     cafe: "Avec café (espresso)",
     allergenes: ["lait"],
   },
   {
     id: "ube",
+    masque: true,
     nom: "Ube Latté",
     texte: "Ube, l’igname violette, et sirop vanille, sur du lait glacé.",
     prix: 4500,
@@ -106,6 +112,7 @@ export const LATTES: Latte[] = [
   // La saveur du mois : une seule case, qui change chaque mois. Prix proposé, à valider par Esther.
   {
     id: "french-toast",
+    masque: true,
     nom: "French Toast Latté",
     mois: "Saveur de décembre",
     texte: "Café, lait glacé, vanille, cannelle et sirop d’érable, comme un pain perdu, sous une crème légère.",
@@ -121,6 +128,7 @@ export const LATTES: Latte[] = [
   // Remis par Jonathan le 30/11/2026, à 4 000 F, sirops et dessus compris (plafonds plus bas).
   {
     id: "compose",
+    masque: true,
     nom: "Composez le vôtre",
     texte: "Un latté glacé avec le lait, les sirops et le dessus que vous voulez.",
     prix: 4000,
@@ -135,11 +143,21 @@ export const LATTES: Latte[] = [
   },
 ];
 
+// La carte en vente. LATTES garde tout, pour retrouver le nom et le prix d'une ancienne commande.
+// Depuis le 30/12/2026 : Banana Bread, Creamy Cloud et Brown Sugar (décision de Jonathan).
+export const CARTE = LATTES.filter((l) => !l.masque);
+
 export type Option = { id: string; nom: string; prix: number | null };
 
 export const LAITS: Option[] = [
   { id: "classique", nom: "Lait classique", prix: 0 },
   { id: "vegetal", nom: "Lait d’avoine (sans lactose)", prix: 700 }, // 700 F décidé par Jonathan le 30/11/2026 (500 F ne couvrait plus le surcoût) ; toujours de l'avoine
+];
+
+// Le sucre ne change pas le prix. « Normal » n'est pas écrit dans la commande.
+export const SUCRES: Option[] = [
+  { id: "normal", nom: "Sucre normal", prix: 0 },
+  { id: "moins", nom: "Moins sucré", prix: 0 },
 ];
 
 // Latté à composer : les options sont comprises dans son prix (décision du 11/2026).
@@ -416,6 +434,7 @@ export type Ligne = {
   sirops: string[];
   supplements: string[];
   quantite: number;
+  sucre?: "moins";
 };
 
 export const cleLigne = (l: Omit<Ligne, "cle" | "quantite">) =>
@@ -424,6 +443,7 @@ export const cleLigne = (l: Omit<Ligne, "cle" | "quantite">) =>
     l.lait,
     [...l.sirops].sort().join("+"),
     [...l.supplements].sort().join("+"),
+    ...(l.sucre ? [l.sucre] : []),
   ].join("|");
 
 const trouve = (liste: Option[], id: string | null) =>
@@ -449,6 +469,7 @@ export function detailLigne(l: Ligne, avecLait = true): string {
     if (sirop) parts.push(`sirop ${sirop.nom.toLowerCase()}`);
   }
   for (const id of l.supplements) parts.push(trouve(SUPPLEMENTS, id)?.nom);
+  if (l.sucre === "moins") parts.push("moins sucré");
   return parts.filter(Boolean).join(", ");
 }
 

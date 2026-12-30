@@ -3,9 +3,16 @@
 // Comme les commandes : Supabase en ligne (table latte_visites), un fichier en local.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { CARTE } from "./carte";
 
-export const QUOI = ["visite", "panier"] as const;
-export type Quoi = (typeof QUOI)[number];
+export const ZONES_MESUREES = ["Cotonou", "Abomey-Calavi"] as const;
+export const QUOI = [
+  "visite",
+  "panier",
+  ...CARTE.map((l) => `ajout:${l.id}`),
+  ...ZONES_MESUREES.map((z) => `zone:${z}`),
+];
+export type Quoi = string;
 // D'où vient la visite : le lien court utilisé (/ig, /tt, /wa), sinon « direct »
 export const SOURCES = ["instagram", "tiktok", "whatsapp", "direct"] as const;
 export type Source = (typeof SOURCES)[number];
@@ -60,7 +67,7 @@ async function nombre(quoi: Quoi, debut: number, fin: number, source?: Source) {
   }
   const a = encodeURIComponent(new Date(debut).toISOString());
   const b = encodeURIComponent(new Date(fin).toISOString());
-  const r = await fetch(`${s.url}?quoi=eq.${quoi}${source ? `&source=eq.${source}` : ""}&le=gte.${a}&le=lt.${b}&select=id`, {
+  const r = await fetch(`${s.url}?quoi=eq.${encodeURIComponent(quoi)}${source ? `&source=eq.${source}` : ""}&le=gte.${a}&le=lt.${b}&select=id`, {
     method: "HEAD",
     headers: { ...entetes(s.cle), Prefer: "count=exact" },
     cache: "no-store",
@@ -77,5 +84,7 @@ export async function compter(jours: number) {
     nombre("visite", debut - jours * 86400000, debut),
     ...SOURCES.map((s) => nombre("visite", debut, fin, s)),
   ]);
-  return { visites, paniers, avant, sources: SOURCES.map((s, i) => ({ nom: NOMS_SOURCES[s], n: parSource[i] })) };
+  const ajouts = await Promise.all(CARTE.map(async (l) => ({ nom: l.nom, n: await nombre(`ajout:${l.id}`, debut, fin) })));
+  const zones = await Promise.all(ZONES_MESUREES.map(async (z) => ({ nom: z, n: await nombre(`zone:${z}`, debut, fin) })));
+  return { visites, paniers, avant, ajouts, zones, sources: SOURCES.map((s, i) => ({ nom: NOMS_SOURCES[s], n: parSource[i] })) };
 }

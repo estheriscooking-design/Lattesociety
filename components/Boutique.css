@@ -322,7 +322,8 @@
   font-size: clamp(42px, 5vw, 76px);
 }
 
-.mois-produit {
+.mois-produit,
+.base-produit {
   font-size: 15px;
   font-weight: 700;
 }
@@ -870,4 +871,9 @@
   }
   .produit-recu { position: relative; z-index: 1; width: auto; height: 190px; margin-bottom: -26px; object-fit: contain; transform: rotate(-6deg); filter: drop-shadow(0 12px 14px #4d2f2f33); }
   .cote-recu .recu { width: 100%; transform: rotate(1deg); }
+}
+
+/* Un prix ne se coupe pas en deux sur les écrans étroits */
+.ajouter-panier strong {
+  white-space: nowrap;
 }

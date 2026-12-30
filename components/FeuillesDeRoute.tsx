@@ -4,6 +4,7 @@
 import { LATTES, ZONES, detailLigne, heureEnClair, jourEnClair, type Ligne } from "@/lib/carte";
 
 export type CommandeEsther = {
+  remarque?: string;
   id: string;
   numero: string;
   statut: string;
@@ -64,6 +65,7 @@ export default function FeuillesDeRoute({
               `${i + 1}. ${c.numero}, ${gobelets(c)} gobelet${gobelets(c) > 1 ? "s" : ""}`,
               `${c.cadeau?.nom ?? c.nom}, ${c.cadeau?.telephone ?? c.telephone}`,
               `${c.quartier}. ${c.lieu}`,
+              ...(c.remarque ? [`Remarque : ${c.remarque}`] : []),
             ].join("\n"),
           ),
         ].join("\n");
