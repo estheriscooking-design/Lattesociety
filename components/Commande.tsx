@@ -4,10 +4,13 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Tournees from "@/components/Tournees";
 import { mesurer } from "@/lib/mesure";
+import { verifierEnFrancais } from "@/lib/formulaire";
+import Link from "next/link";
 import {
   LAITS,
   MOUSSES,
   LATTES,
+  MINI_GROUPE,
   QUARTIERS,
   SUCRES,
   cleLigne,
@@ -51,7 +54,11 @@ export default function Commande({
         ...JSON.parse(localStorage.getItem("latte-society-coordonnees") ?? "{}"),
       };
     } catch {}
-    return {
+    let brouillon = {};
+    try {
+      brouillon = JSON.parse(sessionStorage.getItem("latte-society-brouillon") ?? "{}");
+    } catch {}
+    const depart = {
       nom: garde.nom,
       telephone: garde.telephone,
       cadeau,
@@ -67,7 +74,24 @@ export default function Commande({
       jour: "",
       heure: "",
     };
+    return { ...depart, ...brouillon, cadeau: cadeau || (brouillon as { cadeau?: boolean }).cadeau || false };
   });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("latte-society-brouillon", JSON.stringify(f));
+    } catch {}
+  }, [f]);
+  const [panne, setPanne] = useState(false);
+  // On le dit dès le panier, pas à la fin du parcours
+  useEffect(() => {
+    fetch("/api/creneaux", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ quartier: QUARTIERS[0].nom }),
+    })
+      .then((r) => setPanne(!r.ok))
+      .catch(() => {});
+  }, []);
   // La carte de la Society pour ce numéro : où elle en est, et le latté offert s'il y en a un
   const [carte, setCarte] = useState<{
     tampons: number;
@@ -254,7 +278,7 @@ export default function Commande({
             {etape === "panier" ? "Mon panier" : etape === "livraison" ? "Commander" : "Récapitulatif"}
           </h2>
           {etape === "panier" && gobelets > 0 && (
-            <span className="pastille-titre" aria-label={`${gobelets} lattés`}>{gobelets}</span>
+            <span className="pastille-titre" aria-label={`${gobelets} latté${gobelets > 1 ? "s" : ""}`}>{gobelets}</span>
           )}
           <button type="button" className="fermer-panneau" aria-label="Fermer" onClick={onFermer}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
@@ -288,6 +312,11 @@ export default function Commande({
         {etape === "panier" && (
           <>
             <div className="feuille-corps">
+              {panne && panier.length > 0 && (
+                <p className="erreur" role="alert">
+                  La commande en ligne est momentanément indisponible. Votre panier est gardé, revenez un peu plus tard.
+                </p>
+              )}
               {panier.length === 0 && (
                 <p>Votre panier est vide. Choisissez un latté pour l’ajouter.</p>
               )}
@@ -373,10 +402,19 @@ export default function Commande({
                     <span>Sous-total</span>
                     <strong>{fcfa(total)}</strong>
                   </p>
-                  <button className="bouton bouton-grand bouton-large bouton-commander" onClick={() => setEtape("livraison")}>
-                    Commander
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
-                  </button>
+                  {gobelets >= MINI_GROUPE ? (
+                    <>
+                      <p>À partir de {MINI_GROUPE} lattés, c’est une commande de groupe : la veille au plus tard, avec sa propre livraison.</p>
+                      <Link className="bouton bouton-grand bouton-large" href="/groupes" onClick={onFermer}>
+                        Commander pour un groupe
+                      </Link>
+                    </>
+                  ) : (
+                    <button className="bouton bouton-grand bouton-large bouton-commander" disabled={panne} onClick={() => setEtape("livraison")}>
+                      Commander
+                      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+                    </button>
+                  )}
                 </>
               )}
               <button type="button" className="lien" onClick={onFermer}>
@@ -388,9 +426,10 @@ export default function Commande({
 
         {etape === "livraison" && (
           <form
+            {...verifierEnFrancais}
             onSubmit={(e) => {
               e.preventDefault();
-              if (!erreur) voirRecap();
+              if (!erreur && !panne) voirRecap();
             }}
           >
             <div className="feuille-corps">
@@ -482,6 +521,7 @@ export default function Commande({
                   jour={f.jour}
                   heure={f.heure}
                   onChoisir={(jour, heure) => setF((x) => ({ ...x, jour, heure }))}
+                onPanne={setPanne}
                 />
               </fieldset>
 
@@ -489,15 +529,15 @@ export default function Commande({
                 <legend>Paiement</legend>
                 <p className="note-paiement">Mobile Money MTN ou Moov, sur la page sécurisée de FedaPay, après le récapitulatif.</p>
               </fieldset>
-              {erreur && (
+              {erreur && !panne && (
                 <p className="erreur" role="alert">
                   {erreur}
                 </p>
               )}
             </div>
             <div className="feuille-pied">
-              <button className="bouton bouton-grand bouton-large" type="submit">
-                Voir le récapitulatif · {fcfa(total + frais)}
+              <button className="bouton bouton-grand bouton-large" type="submit" disabled={panne}>
+                {panne ? "Commande indisponible pour le moment" : `Voir le récapitulatif · ${fcfa(total + frais)}`}
               </button>
               <button type="button" className="lien" onClick={() => setEtape("panier")}>
                 Revenir au panier

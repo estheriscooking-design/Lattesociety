@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import Tournees from "@/components/Tournees";
+import { verifierEnFrancais } from "@/lib/formulaire";
 import {
   LAITS,
   CARTE as EN_VENTE,
@@ -131,7 +132,7 @@ export default function Groupes() {
         fois, par MTN MoMo ou Moov Money.
       </p>
 
-      <form className="groupe" onSubmit={payer}>
+      <form className="groupe" onSubmit={payer} {...verifierEnFrancais}>
         <section className="suivi-detail">
           <h2>Les lattés</h2>
           <ul className="lignes">
@@ -153,6 +154,7 @@ export default function Groupes() {
                           <button
                             type="button"
                             aria-label={`Un ${latte.nom} au ${lait.nom.toLowerCase()} de moins`}
+                            disabled={!quantites[cle]}
                             onClick={() => changer(cle, -1)}
                           >
                             −

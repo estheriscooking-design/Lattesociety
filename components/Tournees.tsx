@@ -15,6 +15,7 @@ export default function Tournees({
   jour,
   heure,
   onChoisir,
+  onPanne,
 }: {
   quartier: string;
   gobelets: number;
@@ -23,6 +24,7 @@ export default function Tournees({
   jour: string;
   heure: string;
   onChoisir: (jour: string, heure: string) => void;
+  onPanne?: (panne: boolean) => void;
 }) {
   const [etat, setEtat] = useState<{ quartier: string; zone: string; jours: Jour[] } | null>(null);
 
@@ -43,6 +45,7 @@ export default function Tournees({
       .then((j: { zone: string; jours: Jour[] }) => {
         if (fini) return;
         setPanne("");
+        onPanne?.(false);
         setEtat({ quartier, ...j });
         // La première tournée qui a assez de place est proposée d'office
         const libre = (t: Jour["tournees"][number]) => t.places === null || t.places >= gobelets;
@@ -55,7 +58,10 @@ export default function Tournees({
         onChoisir("", "");
       })
       .catch(() => {
-        if (!fini) setPanne(quartier);
+        if (fini) return;
+        setPanne(quartier);
+        onPanne?.(true);
+        onChoisir("", "");
       });
     return () => {
       fini = true;

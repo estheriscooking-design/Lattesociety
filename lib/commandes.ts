@@ -1,5 +1,6 @@
 // Les commandes, côté serveur : contrôle de ce que le site envoie, calcul des prix, enregistrement.
 // Le prix n'est jamais repris du navigateur : il est recalculé ici à partir de la carte.
+import { numeroValable } from "@/lib/formulaire";
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -131,6 +132,8 @@ export function preparerCommande(corps: Record<string, unknown>): Commande | str
     lignes.push({ ...l, cle: cleLigne(l) });
   }
   if (lignes.length === 0) return "Votre commande est vide.";
+  if (!enGroupe && lignes.reduce((s, l) => s + l.quantite, 0) >= MINI_GROUPE)
+    return `À partir de ${MINI_GROUPE} lattés, passez par la commande de groupe.`;
   let groupe: Commande["groupe"] = null;
   if (enGroupe) {
     if (lignes.some((l) => LATTES.find((x) => x.id === l.latte)?.libre))
@@ -155,13 +158,13 @@ export function preparerCommande(corps: Record<string, unknown>): Commande | str
   const nom = texte(corps.nom, 80);
   const telephone = texte(corps.telephone, 30);
   if (!nom) return "Indiquez votre nom.";
-  if (telephone.replace(/\D/g, "").length < 8) return "Indiquez un numéro de téléphone valable.";
+  if (!numeroValable(telephone)) return "Indiquez un numéro de téléphone valable.";
 
   let cadeau: Commande["cadeau"] = null;
   if (corps.cadeau === true) {
     cadeau = { nom: texte(corps.pourNom, 80), telephone: texte(corps.pourTelephone, 30), mot: texte(corps.mot, 240) };
     if (!cadeau.nom) return "Indiquez le nom de la personne à qui vous offrez.";
-    if (cadeau.telephone.replace(/\D/g, "").length < 8) return "Indiquez le numéro de la personne à livrer.";
+    if (!numeroValable(cadeau.telephone)) return "Indiquez le numéro de la personne à livrer.";
   }
 
   const quartier = QUARTIERS.find((q) => q.nom === corps.quartier);
@@ -223,7 +226,7 @@ const gobeletsPris = (toutes: Commande[], jour: string, heure: string, frais: nu
 
 // Les tournées ouvertes pour une zone sur les sept prochains jours de livraison
 export async function tourneesOuvertes(frais: number, groupe = false, delai = 1) {
-  const toutes = groupe ? [] : await lister(2000);
+  const toutes = await lister(2000); // aussi pour un groupe : si la base ne répond pas, on le dit ici, pas au paiement
   return joursOuverts(7, groupe ? delai : 0)
     .filter((jour) => !groupe || jour >= premierJourGroupe(delai))
     .map((jour) => ({

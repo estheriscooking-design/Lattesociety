@@ -137,7 +137,7 @@ textarea {
 
 .bouton:hover {
   background: var(--orange);
-  color: var(--brun);
+  color: #2e1a14; /* 6:1 sur l’orange ; le brun de la marque restait à 4,3:1 */
 }
 
 .bouton:active {
@@ -567,7 +567,7 @@ textarea {
 
 .compteur button:hover:not(:disabled) {
   background: var(--orange);
-  color: var(--brun);
+  color: #2e1a14;
 }
 
 .compteur button:disabled {

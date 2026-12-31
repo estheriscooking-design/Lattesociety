@@ -197,13 +197,14 @@ export default function Boutique() {
       <header className="entete-boutique">
         <a className="logo-boutique" href="#haut" aria-label="The Latte Society, accueil">
           <Image src="/logo/script-brun.png" alt="Esther is cooking" width={600} height={357} priority />
+          <span>The Latte Society</span>
         </a>
         <nav className="nav-entete" aria-label="Rubriques">
           <button type="button" onClick={() => setPanneau("lattes")}>Lattés</button>
           <button type="button" onClick={() => setPanneau("faq")}>Questions</button>
         </nav>
         <div className="actions-entete">
-          <button className="bouton-panier" type="button" onClick={ouvrirCommande} aria-label={`Ouvrir le panier, ${nombre} lattés`}>
+          <button className="bouton-panier" type="button" onClick={ouvrirCommande} aria-label={`Ouvrir le panier, ${nombre} latté${nombre > 1 ? "s" : ""}`}>
             <IconePanier />
             <span>Mon panier</span>
             <span className="nombre-panier" aria-live="polite">{nombre}</span>
@@ -299,7 +300,7 @@ export default function Boutique() {
           </div>
 
           <div className="fiche-produit">
-            <p className="format-produit">Latté glacé · {CONTENANCE} · {CREME}</p>
+            <p className="format-produit">Latté glacé · {CONTENANCE} · {sansMousse ? "sans cold foam" : CREME}</p>
             <h1 id="nom-latte" key={actif.id} className={actif.nom.length > 22 ? "titre-geant titre-long" : "titre-geant"} aria-label={actif.nom}>
               {actif.nom.split(" ").map((mot, i) => (
                 <span key={i} aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>{mot}</span>
@@ -335,15 +336,15 @@ export default function Boutique() {
           <button type="button" onClick={offrirActif}>Offrir ce latté</button>
           {suivi && <Link href={`/suivi?c=${suivi}`}>Suivre ma commande</Link>}
           {derniere.length > 0 && (
-            <button type="button" onClick={() => { setPanier(derniere); setOuvert(true); }}>
-              Recommander la même chose
+            <button type="button" onClick={() => { derniere.forEach(ajouter); setOuvert(true); }}>
+              Ajouter ma dernière commande
             </button>
           )}
         </section>
       </main>
 
       <footer className="pied-boutique">
-        <div><p>The Latte Society · Cotonou</p><p>Préparé à la commande par Esther</p></div>
+        <div><p>The Latte Society · Cotonou et Abomey-Calavi</p><p>Préparé à la commande par Esther</p></div>
         <nav aria-label="Réseaux sociaux">
           <a href="https://www.instagram.com/esther_is_cooking/" rel="noopener noreferrer">Instagram</a>
           <a href="https://www.tiktok.com/@esther__tito" rel="noopener noreferrer">TikTok</a>
@@ -401,6 +402,7 @@ export default function Boutique() {
               <DetailsLatte
                 latte={actif}
                 lait={lait}
+                quantite={quantite}
                 onAjouter={() => { ajouterActif(); panneauRef.current?.close(); }}
               />
             )}
@@ -416,7 +418,7 @@ export default function Boutique() {
                 </details>
                 <details>
                   <summary>Combien coûte la livraison ?<IconePlus /></summary>
-                  <p>Les frais dépendent du quartier, de {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)}. Le prix exact apparaît dans le panier avant le paiement.</p>
+                  <p>Les frais dépendent du quartier, de {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)}. Le prix exact s’affiche dès que vous choisissez votre quartier, avant le paiement.</p>
                 </details>
                 <details>
                   <summary>Quels moyens de paiement acceptez-vous ?<IconePlus /></summary>
@@ -486,7 +488,7 @@ function ChoixLait({ prix, lait, onChange, mousse, onMousse }: { prix: number; l
   );
 }
 
-function DetailsLatte({ latte, lait, onAjouter }: { latte: Latte; lait: string; onAjouter: () => void }) {
+function DetailsLatte({ latte, lait, quantite, onAjouter }: { latte: Latte; lait: string; quantite: number; onAjouter: () => void }) {
   return (
     <div className="details-latte">
       <div className="resume-latte">
@@ -502,8 +504,8 @@ function DetailsLatte({ latte, lait, onAjouter }: { latte: Latte; lait: string; 
       </dl>
       <p className="note-lait">La crème est incluse et contient du lait. Avec le lait d’avoine, vous pouvez la retirer. L’avoine peut contenir du gluten.</p>
       <button type="button" className="ajouter-panier bouton-details" onClick={onAjouter}>
-        <span>{latte.libre ? "Composer mon latté" : "Ajouter au panier"}</span>
-        {!latte.libre && <strong>{fcfa(prixAvec(latte.prix, lait))}</strong>}
+        <span>{latte.libre ? "Composer mon latté" : quantite > 1 ? `Ajouter ${quantite} au panier` : "Ajouter au panier"}</span>
+        {!latte.libre && <strong>{fcfa(prixAvec(latte.prix, lait) * quantite)}</strong>}
       </button>
     </div>
   );
