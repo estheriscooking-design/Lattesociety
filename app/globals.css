@@ -1114,7 +1114,16 @@ textarea {
 }
 
 .etapes .etape-faite {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
   color: var(--brun);
+}
+
+/* La coche dit que l'étape est passée ; les lecteurs d'écran lisent « faite ». */
+.etapes .etape-faite::after {
+  content: "✓";
+  content: "✓" / "(faite)";
 }
 
 .etapes .etape-actuelle {

@@ -57,4 +57,10 @@
 @media (max-width: 640px) {
   .suivi-tete { grid-template-columns: minmax(0, 1fr); }
   .suivi-gobelet { position: absolute; top: 28px; right: 18px; width: 112px; }
+  /* Le badge passe à droite du gobelet : à gauche, il recouvrait le titre. */
+  .badge-suivi { left: auto; right: -10%; }
+}
+/* Très petit écran : le gobelet rapetisse et monte, pour finir au-dessus du titre. */
+@media (max-width: 360px) {
+  .suivi-gobelet { top: 14px; width: 92px; }
 }
