@@ -8,6 +8,8 @@ import BadgeEsther from "./BadgeEsther";
 import { INGREDIENTS } from "@/lib/ingredients";
 import Commande from "./Commande";
 import { mesurer } from "@/lib/mesure";
+import Gobelet3D, { type Commandes } from "./gobelet/Gobelet3D";
+import { envoler } from "./gobelet/envol";
 import {
   CONTENANCE,
   CREME,
@@ -31,7 +33,7 @@ import {
 
 const CLE = "latte-society-panier-2";
 
-type Panneau = "menu" | "lattes" | "histoire" | "faq" | "ingredients" | null;
+type Panneau = "menu" | "lattes" | "faq" | "ingredients" | null;
 
 // Hauteur des ingrédients pour une largeur de 400 px, largeur des gobelets pour une hauteur de 760 px.
 const DIMENSIONS: Record<string, number> = {
@@ -58,8 +60,11 @@ export default function Boutique() {
   const [suivi, setSuivi] = useState<string | null>(null);
   const [derniere, setDerniere] = useState<Ligne[]>([]);
   const panneauRef = useRef<HTMLDialogElement>(null);
-  const glisse = useRef<{ x: number; id: number; dx: number } | null>(null);
   const [sens, setSens] = useState(1);
+  const [troisD, setTroisD] = useState(false);
+  const [decouvert, setDecouvert] = useState(false);
+  const [ajoute, setAjoute] = useState(false);
+  const gobelet = useRef<Commandes>(null);
 
   useEffect(() => {
     try {
@@ -140,31 +145,6 @@ export default function Boutique() {
     return () => window.removeEventListener("keydown", touche);
   }, [panneau, ouvert, compose, pas]);
 
-  const debutGlisse = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    glisse.current = { x: e.clientX, id: e.pointerId, dx: 0 };
-    e.currentTarget.setPointerCapture(e.pointerId);
-    e.currentTarget.classList.add("en-glisse");
-  };
-
-  const bouge = (e: React.PointerEvent<HTMLDivElement>) => {
-    const g = glisse.current;
-    if (g && g.id === e.pointerId) {
-      g.dx = e.clientX - g.x;
-      e.currentTarget.style.setProperty("--glisse", `${g.dx}px`);
-    }
-  };
-
-  const finGlisse = (e: React.PointerEvent<HTMLDivElement>) => {
-    const g = glisse.current;
-    if (!g || g.id !== e.pointerId) return;
-    glisse.current = null;
-    e.currentTarget.classList.remove("en-glisse");
-    e.currentTarget.style.setProperty("--glisse", "0px");
-    if (g.dx < -60) pas(1);
-    else if (g.dx > 60) pas(-1);
-  };
-
   const ajouterActif = () => {
     if (actif.libre) {
       setCompose(true);
@@ -173,6 +153,10 @@ export default function Boutique() {
     ajouter({ latte: actif.id, lait, sirops: [], supplements: [], quantite, mousse: sansMousse });
     mesurer(`ajout:${actif.id}`);
     setQuantite(1);
+    gobelet.current?.rebondir();
+    envoler(gobelet.current?.photo() ?? `/lattes/photo/${actif.id}.webp`);
+    setAjoute(true);
+    window.setTimeout(() => setAjoute(false), 1300);
   };
 
   const ouvrirCommande = () => {
@@ -216,7 +200,6 @@ export default function Boutique() {
         </a>
         <nav className="nav-entete" aria-label="Rubriques">
           <button type="button" onClick={() => setPanneau("lattes")}>Lattés</button>
-          <button type="button" onClick={() => setPanneau("histoire")}>Notre histoire</button>
           <button type="button" onClick={() => setPanneau("faq")}>Questions</button>
         </nav>
         <div className="actions-entete">
@@ -234,13 +217,18 @@ export default function Boutique() {
       <main id="haut" className="boutique-principale">
         <section className="produit" aria-labelledby="nom-latte">
           <div
-            className="image-produit"
-            style={{ "--sens": sens } as React.CSSProperties}
-            onPointerDown={debutGlisse}
-            onPointerMove={bouge}
-            onPointerUp={finGlisse}
-            onPointerCancel={finGlisse}
-            onDragStart={(e) => e.preventDefault()}
+            className={troisD ? "image-produit en-3d" : "image-produit"}
+            onPointerMove={(e) => {
+              // Les ingrédients suivent la souris, chacun selon sa profondeur
+              if (e.pointerType !== "mouse") return;
+              const r = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty("--px", String((e.clientX - r.left) / r.width - 0.5));
+              e.currentTarget.style.setProperty("--py", String((e.clientY - r.top) / r.height - 0.5));
+            }}
+            onPointerLeave={(e) => {
+              e.currentTarget.style.setProperty("--px", "0");
+              e.currentTarget.style.setProperty("--py", "0");
+            }}
           >
             {/* Tous les gobelets restent montés : changer de latté ne recharge rien, il n'y a plus de blanc. */}
             {CARTE.map((l, index) => (
@@ -255,7 +243,7 @@ export default function Boutique() {
                     height={DIMENSIONS[g.nom] ?? 400}
                     sizes="(max-width: 760px) 26vw, 13vw"
                     loading="eager"
-                    style={{ "--x": `${g.x}%`, "--y": `${g.y}%`, "--l": `${g.l}%`, "--r": `${g.r}deg`, "--d": `${n * 70}ms` } as React.CSSProperties}
+                    style={{ "--x": `${g.x}%`, "--y": `${g.y}%`, "--l": `${g.l}%`, "--r": `${g.r}deg`, "--d": `${120 + n * 60}ms`, "--p": `${14 + ((n * 7) % 26)}px`, "--f": `${-n * 1.3}s` } as React.CSSProperties}
                   />
                 ))}
                 <Image
@@ -270,7 +258,20 @@ export default function Boutique() {
                 />
               </div>
             ))}
-            <BadgeEsther />
+            <Gobelet3D
+              etat={{ latte: actif.id, sens, mousse: !sansMousse, avoine: lait === "vegetal", ouvert: decouvert }}
+              contenance={CONTENANCE}
+              commandes={gobelet}
+              onPret={setTroisD}
+              onCouvercle={() => setDecouvert((v) => !v)}
+              onPas={pas}
+            />
+            <BadgeEsther key={actif.id} />
+            {troisD && (
+              <button type="button" className="bouton-couvercle" aria-pressed={decouvert} onClick={() => setDecouvert((v) => !v)}>
+                {decouvert ? "Refermer" : "Soulevez le couvercle"}
+              </button>
+            )}
           </div>
 
           <div className="choix-lattes" aria-label="Choisir un latté">
@@ -288,6 +289,7 @@ export default function Boutique() {
                   onClick={() => choisir(index)}
                 >
                   <Image src={`/lattes/photo/${l.id}.webp`} alt="" width={GOBELET[l.id] ?? 440} height={760} sizes="40px" />
+                  <span>{l.nom.replace(/ (Latté|Shaken Espresso).*/, "")}</span>
                 </button>
               ))}
             </div>
@@ -298,7 +300,11 @@ export default function Boutique() {
 
           <div className="fiche-produit">
             <p className="format-produit">Latté glacé · {CONTENANCE} · {CREME}</p>
-            <h1 id="nom-latte">{actif.nom}</h1>
+            <h1 id="nom-latte" key={actif.id} className={actif.nom.length > 22 ? "titre-geant titre-long" : "titre-geant"} aria-label={actif.nom}>
+              {actif.nom.split(" ").map((mot, i) => (
+                <span key={i} aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>{mot}</span>
+              ))}
+            </h1>
             {actif.mois && <p className="mois-produit">{actif.mois}</p>}
             {actif.base && <p className="base-produit">{actif.base}</p>}
             <p className="description-produit">{actif.texte}</p>
@@ -315,7 +321,7 @@ export default function Boutique() {
                 </div>
               )}
               <button className="ajouter-panier" type="button" onClick={ajouterActif}>
-                <span>{actif.libre ? "Composer mon latté" : "Ajouter au panier"}</span>
+                <span>{actif.libre ? "Composer mon latté" : ajoute ? "Ajouté ✓" : "Ajouter au panier"}</span>
                 {!actif.libre && <strong>{fcfa(prixAvec(actif.prix, lait) * quantite)}</strong>}
               </button>
             </div>
@@ -324,7 +330,6 @@ export default function Boutique() {
         </section>
 
         <section className="raccourcis-boutique" aria-label="Autres informations">
-          <button type="button" onClick={() => setPanneau("histoire")}>L’histoire d’Esther</button>
           <button type="button" onClick={() => setPanneau("faq")}>Questions fréquentes</button>
           <Link href="/groupes">Bureaux et fêtes</Link>
           <button type="button" onClick={offrirActif}>Offrir ce latté</button>
@@ -364,7 +369,6 @@ export default function Boutique() {
             {panneau === "menu" && (
               <nav className="liens-menu" aria-label="Menu principal">
                 <button type="button" onClick={() => setPanneau("lattes")}>Les lattés</button>
-                <button type="button" onClick={() => setPanneau("histoire")}>L’histoire d’Esther</button>
                 <button type="button" onClick={() => setPanneau("faq")}>Questions fréquentes</button>
                 <button type="button" onClick={ouvrirCommande}>Mon panier ({nombre})</button>
                 <Link href="/groupes" onClick={() => setPanneau(null)}>Bureaux et fêtes</Link>
@@ -392,20 +396,6 @@ export default function Boutique() {
                   </li>
                 ))}
               </ul>
-            )}
-            {panneau === "histoire" && (
-              <div className="histoire-boutique">
-                {/* Trois gobelets posés sur un bloc de couleur, comme une vitrine. */}
-                <div className="vitrine-histoire" aria-hidden="true">
-                  {["banana-bread", "cookies-butter-cloud", "brown-sugar-shaken-espresso"].map((id) => (
-                    <Image key={id} src={`/lattes/photo/${id}.webp`} alt="" width={GOBELET[id] ?? 440} height={760} sizes="(max-width: 700px) 30vw, 150px" />
-                  ))}
-                </div>
-                <h3>Des lattés faits à la main, à Cotonou.</h3>
-                <p>The Latte Society, c’est la carte de lattés glacés d’Esther. Chaque boisson est préparée au moment de la commande : banana bread, spéculoos ou sucre roux.</p>
-                <p>Vous choisissez votre latté, Esther le prépare, et il arrive frais chez vous à Cotonou ou à Abomey-Calavi.</p>
-                <button type="button" className="ajouter-panier bouton-panneau" onClick={() => setPanneau("lattes")}>Découvrir les lattés</button>
-              </div>
             )}
             {panneau === "ingredients" && (
               <DetailsLatte
@@ -597,7 +587,6 @@ function Choix({ titre, nom, options, valeur, multiple, max, onChange }: {
 
 function titrePanneau(panneau: Exclude<Panneau, null>, nom: string) {
   if (panneau === "menu") return "Menu";
-  if (panneau === "histoire") return "Notre histoire";
   if (panneau === "faq") return "Questions";
   if (panneau === "lattes") return "Lattés";
   if (panneau === "ingredients") return "Ingrédients et allergènes";
