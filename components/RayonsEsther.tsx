@@ -1,8 +1,10 @@
 "use client";
 
-// Les trois interrupteurs d'Esther : un rayon fermé s'affiche « pas disponible » sur le site.
+// Les interrupteurs d'Esther : un rayon ou un dessert fermé s'affiche « pas disponible » sur le site.
 import { useEffect, useState } from "react";
-import { RAYONS } from "@/lib/carte";
+import { CARTE, RAYONS, rayonDe } from "@/lib/carte";
+
+const FERMABLES: { id: string; nom: string }[] = [...RAYONS, ...CARTE.filter((l) => rayonDe(l) === "dessert")];
 
 export default function RayonsEsther() {
   const [fermes, setFermes] = useState<string[] | null>(null);
@@ -25,9 +27,9 @@ export default function RayonsEsther() {
   };
   return (
     <div role="group" aria-label="Ce qui est disponible">
-      <p>Touchez un rayon pour l’ouvrir ou le fermer :</p>
+      <p>Touchez un rayon ou un dessert pour l’ouvrir ou le fermer :</p>
       <div className="choix-liste">
-        {fermes && RAYONS.map((r) => {
+        {fermes && FERMABLES.map((r) => {
           const ouvert = !fermes.includes(r.id);
           return (
             <button key={r.id} type="button" className={ouvert ? "lait lait-choisi" : "lait"} aria-pressed={ouvert} onClick={() => changer(r.id, !ouvert)}>

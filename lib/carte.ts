@@ -6,7 +6,7 @@
 export const RAYONS = [
   { id: "latte", nom: "Lattés", un: "Latté glacé", prix: 2000 },
   { id: "frappuccino", nom: "Frappés", un: "Frappé, glace pilée", prix: 2500 },
-  { id: "cookie", nom: "Cookies", un: "Cookie", prix: 2000 },
+  { id: "dessert", nom: "Desserts", un: "Dessert", prix: 2000 },
 ] as const;
 export type Rayon = (typeof RAYONS)[number]["id"];
 
@@ -194,10 +194,18 @@ LATTES.push(
     cafe: "À préciser", allergenes: ["lait", "soja possible (chocolat)"],
   }),
   autre({
-    id: "cookie-chocolat", nom: "Cookie au chocolat", prix: 2000, rayon: "cookie", laits: [],
+    id: "cookie-chocolat", nom: "Cookie au chocolat", prix: 2000, rayon: "dessert", laits: [],
     texte: "Un cookie aux pépites de chocolat.",
     teinte: "#6B3F22", haut: "#D9A866", bas: "#B87E40", fond: "#F2DFC0",
     cafe: "Sans café", allergenes: ["gluten", "œufs", "lait", "soja possible (chocolat)"],
+  }),
+  // Les desserts tournent d'une semaine à l'autre : Esther ouvre ou ferme chacun depuis /esther.
+  // PRIX DU CHEESECAKE À CONFIRMER (2 000 F repris du cookie).
+  autre({
+    id: "cheesecake", nom: "Cheesecake", prix: 2000, rayon: "dessert", laits: [],
+    texte: "Une part de cheesecake.",
+    teinte: "#A8692C", haut: "#F8E7B8", bas: "#C98B45", fond: "#FAEBC4",
+    cafe: "Sans café", allergenes: ["gluten", "œufs", "lait"],
   }),
 );
 
@@ -571,7 +579,7 @@ export function prixLigne(l: Ligne): number {
 }
 
 export function detailLigne(l: Ligne, avecLait = true): string {
-  const cookie = LATTES.find((x) => x.id === l.latte)?.rayon === "cookie";
+  const cookie = LATTES.find((x) => x.id === l.latte)?.rayon === "dessert";
   const parts = avecLait && !cookie ? [trouve(LAITS, l.lait)?.nom] : [];
   for (const id of l.sirops) {
     const sirop = trouve(SIROPS, id);

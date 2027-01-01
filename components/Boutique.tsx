@@ -139,11 +139,11 @@ export default function Boutique() {
   const actif = CARTE[latte];
   const infos = RAYONS.find((r) => r.id === rayon)!;
   const duRayon = CARTE.filter((l) => rayonDe(l) === rayon);
-  const ferme = fermes.includes(rayon);
+  const ferme = fermes.includes(rayon) || (rayonDe(actif) === rayon && fermes.includes(actif.id));
 
   const choisirRayon = (r: Rayon) => {
     const premier = CARTE.findIndex((l) => rayonDe(l) === r);
-    if (r === "cookie" || premier < 0) setTroisD(false); // pas de gobelet 3D pour un cookie
+    if (r === "dessert" || premier < 0) setTroisD(false); // pas de gobelet 3D pour un dessert
     if (premier >= 0 && rayonDe(actif) !== r) setLatte(premier);
     setQuantite(1);
     setRayon(r);
@@ -151,7 +151,7 @@ export default function Boutique() {
 
   const choisir = (index: number) => {
     setRayon(rayonDe(CARTE[index]));
-    if (rayonDe(CARTE[index]) === "cookie") setTroisD(false);
+    if (rayonDe(CARTE[index]) === "dessert") setTroisD(false);
     if (index !== latte) setSens(index > latte ? 1 : -1);
     setLatte(index);
     setQuantite(1);
@@ -307,7 +307,7 @@ export default function Boutique() {
                 />
               </div>
             ))}
-            {rayon !== "cookie" && (
+            {rayon !== "dessert" && (
               <Gobelet3D
                 etat={{ latte: photoDe(actif), sens, mousse: !sansMousse, avoine: laitActif !== "classique", ouvert: decouvert }}
                 contenance={CONTENANCE}
@@ -340,7 +340,7 @@ export default function Boutique() {
                   onClick={() => choisir(index)}
                 >
                   <Image src={`/lattes/photo/${photoDe(l)}.webp`} alt="" width={GOBELET[photoDe(l)] ?? 440} height={760} sizes="40px" />
-                  <span>{l.nom.replace(/ (Latté|Shaken Espresso|Frappé| au chocolat).*/, "")}</span>
+                  <span>{fermes.includes(l.id) ? "Pas disponible" : l.nom.replace(/ (Latté|Shaken Espresso|Frappé| au chocolat).*/, "")}</span>
                 </button>
               ))}
             </div>
@@ -350,7 +350,7 @@ export default function Boutique() {
           </div>
 
           <div className="fiche-produit">
-            <p className="format-produit">{rayon === "cookie" ? "Cookie · à l’unité" : `${infos.un} · ${CONTENANCE} · ${sansMousse ? "sans cold foam" : CREME}`}</p>
+            <p className="format-produit">{rayon === "dessert" ? "Dessert · à l’unité" : `${infos.un} · ${CONTENANCE} · ${sansMousse ? "sans cold foam" : CREME}`}</p>
             <h1 id="nom-latte" key={actif.id} className={actif.nom.length > 22 ? "titre-geant titre-long" : "titre-geant"} aria-label={actif.nom}>
               {actif.nom.split(" ").map((mot, i) => (
                 <span key={i} aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>{mot}</span>
@@ -444,7 +444,7 @@ export default function Boutique() {
                       <span className="nom-liste">
                         {l.nom}
                         {l.mois && <small>{l.mois}</small>}
-                        {fermes.includes(rayonDe(l)) && <small>Pas disponible</small>}
+                        {(fermes.includes(rayonDe(l)) || fermes.includes(l.id)) && <small>Pas disponible</small>}
                       </span>
                       <span className="prix-liste">{fcfa(l.prix)}</span>
                     </button>
@@ -548,16 +548,16 @@ function DetailsLatte({ latte, lait, ferme, quantite, onAjouter }: { latte: Latt
     <div className="details-latte">
       <div className="resume-latte">
         <Image src={`/lattes/photo/${photoDe(latte)}.webp`} alt="" width={GOBELET[photoDe(latte)] ?? 440} height={760} sizes="48px" />
-        <div><strong>{latte.nom}</strong><span>{rayonDe(latte) === "cookie" ? "À l’unité" : CONTENANCE}</span></div>
+        <div><strong>{latte.nom}</strong><span>{rayonDe(latte) === "dessert" ? "À l’unité" : CONTENANCE}</span></div>
       </div>
       <h3>La recette</h3>
       <p>{latte.texte}</p>
       <dl>
-        <div><dt>Format</dt><dd>{rayonDe(latte) === "cookie" ? "À l’unité" : CONTENANCE}</dd></div>
+        <div><dt>Format</dt><dd>{rayonDe(latte) === "dessert" ? "À l’unité" : CONTENANCE}</dd></div>
         <div><dt>Caféine</dt><dd>{latte.cafe}</dd></div>
         <div><dt>Allergènes</dt><dd>{latte.allergenes.join(", ")}</dd></div>
       </dl>
-      {rayonDe(latte) !== "cookie" && <p className="note-lait">La crème est incluse et contient du lait.{laitsDe(latte).length > 1 ? " Sans lait entier, vous pouvez la retirer." : ""}{laitsDe(latte).some((o) => o.id === "avoine") ? " L’avoine peut contenir du gluten." : ""}</p>}
+      {rayonDe(latte) !== "dessert" && <p className="note-lait">La crème est incluse et contient du lait.{laitsDe(latte).length > 1 ? " Sans lait entier, vous pouvez la retirer." : ""}{laitsDe(latte).some((o) => o.id === "avoine") ? " L’avoine peut contenir du gluten." : ""}</p>}
       <button type="button" className="ajouter-panier bouton-details" onClick={onAjouter} disabled={ferme}>
         <span>{ferme ? "Pas disponible" : latte.libre ? "Composer mon latté" : quantite > 1 ? `Ajouter ${quantite} au panier` : "Ajouter au panier"}</span>
         {!latte.libre && !ferme && <strong>{fcfa(prixAvec(latte.prix, lait) * quantite)}</strong>}

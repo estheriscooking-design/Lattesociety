@@ -2,7 +2,13 @@
 // (lignes « rayon:<id>:on|off », la dernière l'emporte) : aucune table à créer. En local, un fichier.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { CARTE, RAYONS, rayonDe, type Ligne, type Rayon } from "./carte";
+import { CARTE, RAYONS, rayonDe, type Ligne } from "./carte";
+
+// Ce qu'Esther peut fermer : un rayon entier, ou un dessert à la fois
+export const FERMABLES: { id: string; nom: string }[] = [
+  ...RAYONS,
+  ...CARTE.filter((l) => rayonDe(l) === "dessert"),
+];
 
 const FICHIER = path.join(process.cwd(), ".data", "rayons.json");
 const supabase = () =>
@@ -23,12 +29,12 @@ async function journal(): Promise<string[]> {
 }
 
 // La liste des rayons fermés
-export async function fermes(): Promise<Rayon[]> {
+export async function fermes(): Promise<string[]> {
   const lignes = await journal();
-  return RAYONS.map((r) => r.id).filter((id) => lignes.filter((l) => l.startsWith(`rayon:${id}:`)).at(-1)?.endsWith(":off"));
+  return FERMABLES.map((r) => r.id).filter((id) => lignes.filter((l) => l.startsWith(`rayon:${id}:`)).at(-1)?.endsWith(":off"));
 }
 
-export async function regler(rayon: Rayon, disponible: boolean) {
+export async function regler(rayon: string, disponible: boolean) {
   const quoi = `rayon:${rayon}:${disponible ? "on" : "off"}`;
   const s = supabase();
   if (s) {
@@ -42,7 +48,8 @@ export async function regler(rayon: Rayon, disponible: boolean) {
 }
 
 export async function refusRayon(lignes: Ligne[]) {
-  const liste = await fermes().catch(() => [] as Rayon[]);
-  const bloque = RAYONS.find((r) => liste.includes(r.id) && lignes.some((l) => CARTE.some((x) => x.id === l.latte && rayonDe(x) === r.id)));
-  return bloque ? `${bloque.nom} : pas disponible pour le moment. Retirez-les de votre panier.` : null;
+  const liste = await fermes().catch(() => [] as string[]);
+  const pris = CARTE.filter((x) => lignes.some((l) => l.latte === x.id));
+  const bloque = FERMABLES.find((f) => liste.includes(f.id) && pris.some((x) => x.id === f.id || rayonDe(x) === f.id));
+  return bloque ? `${bloque.nom} : pas disponible pour le moment. Retirez cet article de votre panier.` : null;
 }
