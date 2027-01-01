@@ -157,16 +157,16 @@ export default function Boutique() {
     setQuantite(1);
   };
 
-  // Un pas vers le latté suivant (1) ou précédent (-1) : flèches, glissement, clavier.
+  // Un pas vers la saveur suivante (1) ou précédente (-1) : flèches, glissement, clavier.
+  // Au bout d'un rayon, on passe au rayon voisin : la carte se parcourt d'un seul geste.
   const pas = useCallback((delta: number) => {
+    const suivant = (latte + delta + CARTE.length) % CARTE.length;
     setSens(delta);
-    // On tourne dans le rayon affiché, sans passer au voisin
-    setLatte((l) => {
-      const voisins = CARTE.flatMap((x, i) => (rayonDe(x) === rayonDe(CARTE[l]) ? [i] : []));
-      return voisins[(voisins.indexOf(l) + delta + voisins.length) % voisins.length];
-    });
+    setLatte(suivant);
+    setRayon(rayonDe(CARTE[suivant]));
+    if (rayonDe(CARTE[suivant]) === "dessert") setTroisD(false);
     setQuantite(1);
-  }, []);
+  }, [latte]);
 
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
@@ -178,6 +178,41 @@ export default function Boutique() {
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
   }, [panneau, ouvert, compose, pas]);
+
+  // Une seule règle : glisser n'importe où passe à l'article suivant, puis au menu suivant.
+  // La toile du gobelet applique la même de son côté.
+  const scene = useRef<HTMLElement>(null);
+  const doigt = useRef<{ x: number; y: number } | null>(null);
+  const rayonAvant = useRef<Rayon>(rayon);
+  const glissement = {
+    onTouchStart: (e: React.TouchEvent) => {
+      const t = e.target as Element;
+      doigt.current = e.touches.length === 1 && !t.closest("canvas, .choix-lattes")
+        ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+        : null;
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const d = doigt.current;
+      doigt.current = null;
+      if (!d) return;
+      const dx = e.changedTouches[0].clientX - d.x;
+      const dy = e.changedTouches[0].clientY - d.y;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      pas(dx < 0 ? 1 : -1);
+    },
+  };
+
+  // Le nouveau menu arrive du côté d'où on l'appelle
+  useEffect(() => {
+    const ordre = (r: Rayon) => RAYONS.findIndex((x) => x.id === r);
+    const cote = Math.sign(ordre(rayon) - ordre(rayonAvant.current));
+    rayonAvant.current = rayon;
+    if (!cote || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    scene.current?.animate(
+      [{ transform: `translateX(${cote * 72}px)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }, [rayon]);
 
   const ajouterActif = () => {
     if (actif.libre) {
@@ -259,12 +294,12 @@ export default function Boutique() {
           ))}
         </div>
         {duRayon.length === 0 ? (
-          <section className="rayon-vide">
+          <section className="rayon-vide" ref={scene} {...glissement}>
             <h1 className="titre-geant">{infos.nom}</h1>
             <p>{ferme ? "Pas disponible pour le moment." : `Bientôt disponible, à ${fcfa(infos.prix)}.`}</p>
           </section>
         ) : (
-        <section className="produit" aria-labelledby="nom-latte">
+        <section className="produit" aria-labelledby="nom-latte" ref={scene} {...glissement}>
           <div
             className={troisD ? "image-produit en-3d" : "image-produit"}
             onPointerMove={(e) => {

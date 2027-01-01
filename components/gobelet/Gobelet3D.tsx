@@ -1,6 +1,6 @@
 "use client";
 
-// La toile du gobelet et les gestes : glisser sur le gobelet le fait tourner, glisser à côté change de latté,
+// La toile du gobelet et les gestes : glisser n'importe où passe à l'article suivant, comme sur le reste de la page,
 // toucher le couvercle le fait sauter. three.js n'est chargé qu'ici, après la page.
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import type { Etat, Scene } from "./scene";
@@ -25,7 +25,7 @@ export default function Gobelet3D({
   const toile = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Scene | null>(null);
   const dernier = useRef(etat);
-  const geste = useRef<{ id: number; x: number; y: number; x0: number; t: number; tourne: boolean } | null>(null);
+  const geste = useRef<{ id: number; x0: number; y0: number } | null>(null);
 
   useEffect(() => {
     let fini = false;
@@ -70,36 +70,28 @@ export default function Gobelet3D({
       aria-hidden="true"
       onPointerDown={(e) => {
         if (e.pointerType === "mouse" && e.button !== 0) return;
-        const tourne = scene.current?.surLeGobelet(e.clientX, e.clientY) ?? false;
-        geste.current = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, t: e.timeStamp, tourne };
+        geste.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
         e.currentTarget.setPointerCapture(e.pointerId);
-        if (tourne) scene.current?.saisir();
       }}
       onPointerMove={(e) => {
-        const g = geste.current;
-        if (e.pointerType === "mouse") {
-          suivre(e);
-          e.currentTarget.style.cursor = g?.tourne ? "grabbing" : scene.current?.surLeCouvercle(e.clientX, e.clientY) ? "pointer" : "grab";
-        }
-        if (!g || g.id !== e.pointerId || !g.tourne) return;
-        scene.current?.tirer(e.clientX - g.x, (e.timeStamp - g.t) / 1000);
-        g.x = e.clientX;
-        g.t = e.timeStamp;
+        if (e.pointerType !== "mouse") return;
+        suivre(e);
+        e.currentTarget.style.cursor = scene.current?.surLeCouvercle(e.clientX, e.clientY) ? "pointer" : "grab";
       }}
       onPointerUp={(e) => {
         const g = geste.current;
         geste.current = null;
         if (!g || g.id !== e.pointerId) return;
-        if (g.tourne) scene.current?.lacher();
         const dx = e.clientX - g.x0;
-        if (Math.abs(dx) < 6 && Math.abs(e.clientY - g.y) < 8) {
+        const dy = e.clientY - g.y0;
+        // Toucher : le couvercle saute, le gobelet rebondit. Glisser : article suivant ou précédent.
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 8) {
           if (scene.current?.surLeCouvercle(e.clientX, e.clientY)) onCouvercle();
-          else if (g.tourne) scene.current?.rebondir();
-        } else if (!g.tourne && Math.abs(dx) > 50) onPas(dx < 0 ? 1 : -1);
+          else if (scene.current?.surLeGobelet(e.clientX, e.clientY)) scene.current.rebondir();
+        } else if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) onPas(dx < 0 ? 1 : -1);
       }}
       onPointerCancel={() => {
         geste.current = null;
-        scene.current?.lacher();
       }}
       onPointerLeave={() => scene.current?.suivre(0, 0)}
     />
