@@ -46,8 +46,8 @@ const DIMENSIONS: Record<string, number> = {
   matcha: 195, chocolat: 400, pistache: 315, "chocolat-blanc": 311, "pain-perdu": 335, speculoos: 345, "sucre-roux": 215, ube: 195, vanille: 233,
 };
 const GOBELET: Record<string, number> = {
-  "banana-bread": 438, "brown-sugar-shaken-espresso": 437, "cinnamon-roll": 448, compose: 434,
-  "cookies-butter-cloud": 445, "french-toast": 441, matcha: 448, ube: 483,
+  "banana-bread": 397, "brown-sugar-shaken-espresso": 397, "cinnamon-roll": 448, compose: 434,
+  "cookies-butter-cloud": 397, "french-toast": 441, matcha: 397, "frappe-pistache": 397, "frappe-chocolat-blanc": 397, ube: 483,
 };
 
 export default function Boutique() {

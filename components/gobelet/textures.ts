@@ -1,5 +1,5 @@
-// Ce qui habille le gobelet en 3D : la boisson, l'autocollant d'Esther et le dos. Tout est peint sur un canvas,
-// donc net à toutes les tailles et sans fichier à télécharger.
+// Ce qui habille le gobelet en 3D : la boisson (images cuites par Blender, dans public/gobelet), l'autocollant
+// d'Esther et le dos (peints sur un canvas, donc nets à toutes les tailles).
 import * as THREE from "three";
 
 export type Recette = {
@@ -47,82 +47,26 @@ const texture = (c: HTMLCanvasElement) => {
   return t;
 };
 
-export function textureBoisson(r: Recette, avoine: boolean) {
-  const L = 1024;
-  const H = 1024;
-  const [c, x] = toile(L, H);
-  const degrade = x.createLinearGradient(0, H, 0, 0);
-  degrade.addColorStop(0, r.fond);
-  degrade.addColorStop(0.22, r.fond);
-  degrade.addColorStop(0.5, r.milieu);
-  degrade.addColorStop(0.82, r.haut);
-  degrade.addColorStop(1, r.haut);
-  x.fillStyle = degrade;
-  x.fillRect(0, 0, L, H);
+// Les couleurs de la boisson, cuites par Blender : une image autour, une pour le dessus.
+const chargeur = () => new THREE.TextureLoader();
+const cuite = (nom: string) => {
+  const t = chargeur().load(`/gobelet/${nom}.webp`);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+};
+const avecImage = (id: string) => (RECETTES[id] ? id : "banana-bread");
 
-  const alea = hasard(r.coulures * 977 + 13);
-  // Les nuages : le lait et le café qui ne sont pas encore mélangés
-  for (let i = 0; i < 150; i++) {
-    const cx = alea() * L;
-    const cy = H * (0.12 + alea() * 0.72);
-    const rayon = 30 + alea() * 90;
-    const teinte = cy / H < 0.5 ? r.haut : alea() > 0.45 ? r.haut : r.fond;
-    for (const dx of [-L, 0, L]) {
-      const g = x.createRadialGradient(cx + dx, cy, 0, cx + dx, cy, rayon);
-      g.addColorStop(0, teinte + "66");
-      g.addColorStop(1, teinte + "00");
-      x.fillStyle = g;
-      x.fillRect(cx + dx - rayon, cy - rayon, rayon * 2, rayon * 2);
-    }
-  }
-  // Les coulures de sirop, du haut vers le bas
-  x.lineCap = "round";
-  for (let i = 0; i < r.coulures; i++) {
-    let cx = (i / r.coulures) * L + alea() * 60;
-    let cy = -10;
-    const bas = H * (0.3 + alea() * 0.45);
-    let large = 12 + alea() * 26;
-    x.strokeStyle = r.fond + (r.coulures > 8 ? "9a" : "38");
-    while (cy < bas) {
-      const nx = cx + (alea() - 0.5) * 44;
-      const ny = cy + 40 + alea() * 40;
-      x.lineWidth = large;
-      x.beginPath();
-      x.moveTo(cx, cy);
-      x.quadraticCurveTo(cx + (alea() - 0.5) * 60, (cy + ny) / 2, nx, ny);
-      x.stroke();
-      cx = nx;
-      cy = ny;
-      large *= 0.86;
-    }
-  }
-  // Les glaçons qu'on devine contre la paroi
-  for (let i = 0; i < 26; i++) {
-    const cote = 70 + alea() * 70;
-    x.save();
-    x.translate(alea() * L, H * (0.04 + alea() * 0.42));
-    x.rotate(alea() * 3);
-    const g = x.createLinearGradient(-cote / 2, -cote / 2, cote / 2, cote / 2);
-    g.addColorStop(0, "rgba(255,255,255,0.28)");
-    g.addColorStop(0.5, "rgba(255,255,255,0.08)");
-    g.addColorStop(1, "rgba(255,255,255,0.26)");
-    x.fillStyle = g;
-    x.strokeStyle = "rgba(255,255,255,0.16)";
-    x.lineWidth = 3;
-    x.beginPath();
-    x.roundRect(-cote / 2, -cote / 2, cote, cote, cote * 0.38);
-    x.fill();
-    x.stroke();
-    x.restore();
-  }
-  if (avoine) {
-    x.fillStyle = "rgba(196,160,110,0.16)";
-    x.fillRect(0, 0, L, H);
-  }
-  const t = texture(c);
+// `haut` : la hauteur de boisson dans la scène ; l'image commence au fond du gobelet, la paroi un peu au-dessus.
+export function textureBoisson(id: string, haut: number) {
+  const t = cuite(avecImage(id));
   t.wrapS = THREE.RepeatWrapping;
+  t.offset.set(0.25, 0.09 / haut);
+  t.repeat.set(1, 1 - 0.09 / haut);
   return t;
 }
+
+export const textureMousse = (id: string) => cuite(`${avecImage(id)}-mousse`);
 
 // Le texte en arc : en haut il suit le rond dans le sens des aiguilles, en bas il reste à l'endroit.
 function arc(x: CanvasRenderingContext2D, texte: string, centre: number, rayon: number, haut: boolean, espace: number) {
