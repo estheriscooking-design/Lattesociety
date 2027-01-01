@@ -45,7 +45,7 @@ export const LATTES: Latte[] = [
     teinte: "#C9963F",
     haut: "#F4E3BE",
     bas: "#B9853F",
-    fond: "#F3E3A0",
+    fond: "#F6D46A",
     cafe: "Avec café",
     allergenes: ["lait"],
   },
@@ -73,7 +73,7 @@ export const LATTES: Latte[] = [
     teinte: "#C28E55",
     haut: "#F6E7D0",
     bas: "#C28E55",
-    fond: "#FBE6D4",
+    fond: "#F3BE8E",
     cafe: "Avec café",
     allergenes: ["lait", "gluten (spéculoos)"],
   },
@@ -88,7 +88,7 @@ export const LATTES: Latte[] = [
     // Vert mesuré sur les photos d'Esther (#8CA654, #849661, #718C48) : olive, pas menthe.
     haut: "#7E9A45",
     bas: "#DDE2BC",
-    fond: "#DCE2B4",
+    fond: "#C5D884",
     cafe: "Sans café, avec la théine du thé vert",
     allergenes: ["lait"],
   },
@@ -102,7 +102,7 @@ export const LATTES: Latte[] = [
     teinte: "#633A24",
     haut: "#B07C52",
     bas: "#633A24",
-    fond: "#E3B484",
+    fond: "#DDA46C",
     cafe: "Avec café (espresso)",
     allergenes: ["lait"],
   },
@@ -184,19 +184,19 @@ LATTES.push(
   autre({
     id: "frappe-pistache", nom: "Pistache Frappé", sirop: "Pistache", prix: 2500,
     texte: "Pistache, lait entier et glaçons, broyés ensemble, sous un nuage de crème.",
-    teinte: "#8A9A4B", haut: "#CBD79A", bas: "#9DAD63", fond: "#E6EBC6",
+    teinte: "#8A9A4B", haut: "#CBD79A", bas: "#9DAD63", fond: "#D2DF92",
     cafe: "À préciser", allergenes: ["lait", "fruits à coque (pistache)"],
   }),
   autre({
     id: "frappe-chocolat-blanc", nom: "Chocolat Blanc Frappé", sirop: "Chocolat blanc", prix: 2500,
     texte: "Chocolat blanc, lait entier et glaçons, broyés ensemble, sous un nuage de crème.",
-    teinte: "#B08A52", haut: "#FBF1DC", bas: "#E8D2A6", fond: "#F8EBD0",
+    teinte: "#B08A52", haut: "#FBF1DC", bas: "#E8D2A6", fond: "#F5DC9F",
     cafe: "À préciser", allergenes: ["lait", "soja possible (chocolat)"],
   }),
   autre({
     id: "cookie-chocolat", nom: "Cookie au chocolat", prix: 2000, rayon: "dessert", laits: [],
     texte: "Un cookie aux pépites de chocolat.",
-    teinte: "#6B3F22", haut: "#D9A866", bas: "#B87E40", fond: "#F2DFC0",
+    teinte: "#6B3F22", haut: "#D9A866", bas: "#B87E40", fond: "#E6BF86",
     cafe: "Sans café", allergenes: ["gluten", "œufs", "lait", "soja possible (chocolat)"],
   }),
   // Les desserts tournent d'une semaine à l'autre : Esther ouvre ou ferme chacun depuis /esther.
@@ -204,7 +204,7 @@ LATTES.push(
   autre({
     id: "cheesecake", nom: "Cheesecake", prix: 2000, rayon: "dessert", laits: [],
     texte: "Une part de cheesecake.",
-    teinte: "#A8692C", haut: "#F8E7B8", bas: "#C98B45", fond: "#FAEBC4",
+    teinte: "#A8692C", haut: "#F8E7B8", bas: "#C98B45", fond: "#F6CF73",
     cafe: "Sans café", allergenes: ["gluten", "œufs", "lait"],
   }),
 );

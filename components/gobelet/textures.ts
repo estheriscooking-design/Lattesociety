@@ -58,15 +58,34 @@ const cuite = (nom: string) => {
 const avecImage = (id: string) => (RECETTES[id] ? id : "banana-bread");
 
 // `haut` : la hauteur de boisson dans la scène ; l'image commence au fond du gobelet, la paroi un peu au-dessus.
-export function textureBoisson(id: string, haut: number) {
-  const t = cuite(avecImage(id));
-  t.wrapS = THREE.RepeatWrapping;
-  t.offset.set(0.25, 0.09 / haut);
-  t.repeat.set(1, 1 - 0.09 / haut);
+// Une seule couleur par boisson, comme la bouteille de Swoon (demande du 01/01/2027), avec un grain de fruit mixé.
+const UNIES: Record<string, string> = {
+  "banana-bread": "#cf9a36",
+  "cookies-butter-cloud": "#c4834c",
+  "brown-sugar-shaken-espresso": "#8c5230",
+  matcha: "#8faa48",
+  "frappe-pistache": "#a8bc5a",
+  "frappe-chocolat-blanc": "#e3bd76",
+};
+
+export function textureUnie(id: string) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 1024;
+  const x = c.getContext("2d")!;
+  x.fillStyle = UNIES[id] ?? UNIES["banana-bread"];
+  x.fillRect(0, 0, 1024, 1024);
+  const alea = hasard(17);
+  for (let i = 0; i < 2600; i++) {
+    x.fillStyle = i % 2 ? "rgba(255,244,220,0.5)" : "rgba(60,30,10,0.28)"; // slop-ok : grain peint dans la texture
+    x.beginPath();
+    x.arc(alea() * 1024, alea() * 1024, 0.8 + alea() * 2.2, 0, Math.PI * 2);
+    x.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
   return t;
 }
-
-export const textureMousse = (id: string) => cuite(`${avecImage(id)}-mousse`);
 
 // Le texte en arc : en haut il suit le rond dans le sens des aiguilles, en bas il reste à l'endroit.
 function arc(x: CanvasRenderingContext2D, texte: string, centre: number, rayon: number, haut: boolean, espace: number) {

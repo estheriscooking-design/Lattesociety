@@ -1,9 +1,9 @@
 // Le gobelet en 3D d'Esther : plastique transparent, couvercle plat cranté, paille kraft, buée et autocollant.
-// Les couleurs de chaque boisson sont cuites par Blender (public/gobelet), la forme est celle de l'essai du 01/01/2027. On le fait tourner au doigt, le couvercle saute, il pivote quand on change de latté.
+// Chaque boisson a une seule couleur (textures.ts), la forme est celle de l'essai du 01/01/2027. On le fait tourner au doigt, le couvercle saute, il pivote quand on change de latté.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { RECETTES, hasard, textureAutocollant, textureBoisson, textureDos, textureMousse, type Recette } from "./textures";
+import { RECETTES, hasard, textureAutocollant, textureDos, textureUnie, type Recette } from "./textures";
 
 export type Etat = { latte: string; sens: number; mousse: boolean; avoine: boolean; ouvert: boolean };
 
@@ -171,7 +171,7 @@ export async function creerScene(canvas: HTMLCanvasElement, contenance: string, 
   mousse.add(...Object.values(dessus));
   tourne.add(mousse);
 
-  // ---------- Les glaçons : ceux du dessus (sans cold foam) et ceux qui affleurent contre la paroi
+  // ---------- Les glaçons du dessus, visibles sans cold foam
   const glace = new THREE.MeshPhysicalMaterial({ color: "#fff1da", roughness: 0.06, transparent: true, opacity: 0.45 });
   const cube = new RoundedBoxGeometry(0.4, 0.38, 0.4, 4, 0.08);
   const glacons = new THREE.Group();
@@ -183,19 +183,6 @@ export async function creerScene(canvas: HTMLCanvasElement, contenance: string, 
     glacons.add(g);
   });
   tourne.add(glacons);
-  [[-28, 0.88, 1.1, 0.35], [16, 1.05, 0.98, -0.17], [-2, 0.41, 1.02, 0.6], [38, 0.68, 0.88, -0.5], [-45, 0.18, 0.84, 0.25], [24, -0.09, 0.74, -0.7], [150, 0.73, 0.98, 0.3], [200, 0.33, 0.88, -0.4]].forEach(
-    ([az, y, taille, rz]) => {
-      const g = new THREE.Mesh(cube, glace);
-      const a = THREE.MathUtils.degToRad(az);
-      const d = rayon(y) - 0.035 - 0.14 * taille;
-      g.position.set(Math.sin(a) * d, y, Math.cos(a) * d);
-      g.rotation.set(0, a, rz);
-      g.scale.set(taille, taille, taille * 0.75);
-      g.renderOrder = 2;
-      tourne.add(g);
-    },
-  );
-
   // ---------- La buée
   const buee = hasard(7);
   const gouttes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), plastique(0.07), 1400);
@@ -274,14 +261,13 @@ export async function creerScene(canvas: HTMLCanvasElement, contenance: string, 
 
   const habiller = () => {
     const r = RECETTES[montre] ?? RECETTES["banana-bread"];
-    peau.map = peau.emissiveMap = charger(montre, () => textureBoisson(montre, NIVEAU - BAS));
-    peau.color.set(etat.avoine ? "#f3e8d2" : "#ffffff");
-    peau.needsUpdate = true;
-    marbre.map = charger(`${montre}-mousse`, () => textureMousse(montre));
-    marbre.needsUpdate = true;
-    surfaceMat.color.set(r.haut);
-    socle.color.set(r.fond);
-    moussePropre.color.set(r.mousse);
+    const uni = charger(montre, () => textureUnie(montre));
+    peau.map = peau.emissiveMap = marbre.map = moussePropre.map = surfaceMat.map = socle.map = uni;
+    const teinte = etat.avoine ? "#f3e8d2" : "#ffffff";
+    [peau, marbre, moussePropre, surfaceMat, socle].forEach((m) => {
+      m.color.set(teinte);
+      m.needsUpdate = true;
+    });
     (Object.keys(dessus) as NonNullable<Recette["dessus"]>[]).forEach((k) => (dessus[k].visible = k === r.dessus));
   };
   habiller();
