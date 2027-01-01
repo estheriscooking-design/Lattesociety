@@ -9,6 +9,7 @@ import { verifierEnFrancais } from "@/lib/formulaire";
 import {
   LAITS,
   laitsDe,
+  photoDe,
   CARTE as EN_VENTE,
   LIMITE_GROUPE,
   MINI_GROUPE,
@@ -145,7 +146,9 @@ export default function Groupes() {
           <ul className="lignes">
             {CARTE.map((latte) => (
               <li key={latte.id} className="ligne">
-                <span className="ligne-couleur" style={{ background: latte.teinte }} aria-hidden="true" />
+                <span className="groupe-vignette" style={{ background: latte.fond }} aria-hidden="true">
+                  <Image src={`/lattes/photo/${photoDe(latte)}.webp`} alt="" width={440} height={760} sizes="56px" />
+                </span>
                 <div className="ligne-texte">
                   <strong>{latte.nom}</strong>
                 </div>

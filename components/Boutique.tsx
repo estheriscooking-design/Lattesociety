@@ -43,7 +43,7 @@ type Panneau = "menu" | "lattes" | "faq" | "ingredients" | null;
 // Hauteur des ingrédients pour une largeur de 400 px, largeur des gobelets pour une hauteur de 760 px.
 const DIMENSIONS: Record<string, number> = {
   banane: 338, cafe: 461, cannelle: 445, caramel: 663, creme: 367, erable: 373, glacon: 250,
-  matcha: 195, "pain-perdu": 335, speculoos: 345, "sucre-roux": 215, ube: 195, vanille: 233,
+  matcha: 195, chocolat: 400, pistache: 315, "chocolat-blanc": 311, "pain-perdu": 335, speculoos: 345, "sucre-roux": 215, ube: 195, vanille: 233,
 };
 const GOBELET: Record<string, number> = {
   "banana-bread": 438, "brown-sugar-shaken-espresso": 437, "cinnamon-roll": 448, compose: 434,
@@ -681,7 +681,7 @@ function titrePanneau(panneau: Exclude<Panneau, null>, nom: string) {
   if (panneau === "menu") return "Menu";
   if (panneau === "faq") return "Questions";
   if (panneau === "lattes") return "La carte";
-  if (panneau === "ingredients") return "Ingrédients et allergènes";
+  if (panneau === "ingredients") return "Dedans";
   return nom;
 }
 

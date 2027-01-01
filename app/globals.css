@@ -1579,3 +1579,8 @@ textarea {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* Page des groupes : chaque article avec sa photo sur sa couleur, séparé par un pointillé */
+.groupe-vignette { display: grid; place-items: center; flex: none; width: 56px; height: 72px; border-radius: 14px; overflow: hidden; }
+.groupe-vignette img { width: auto; height: 64px; object-fit: contain; }
+.lignes .ligne:has(.groupe-vignette) { align-items: flex-start; gap: 14px; padding-block: 16px; border-bottom: 1px dashed #4d2f2f40; } /* slop-ok : pointillé du ticket, comme le panier */
