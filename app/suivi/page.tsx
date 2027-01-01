@@ -34,7 +34,7 @@ const ETAPES = [
   {
     statut: "preparation",
     titre: "Esther is cooking.",
-    texte: "Votre latté est en préparation.",
+    texte: "Votre commande est en préparation.",
   },
   {
     statut: "en-route",
@@ -61,7 +61,7 @@ export default function Suivi() {
   // Le lien à envoyer à la personne à qui on offre : il ne montre ni le prix ni l'adresse
   const prevenir = async (v: Vue) => {
     const url = `${window.location.origin}/cadeau?k=${v.cadeau}`;
-    const text = `${v.pour}, un latté de The Latte Society arrive pour vous. Suivez-le ici :`;
+    const text = `${v.pour}, un cadeau de The Latte Society arrive pour vous. Suivez-le ici :`;
     try {
       if (navigator.share) return await navigator.share({ text, url });
       await navigator.clipboard.writeText(`${text} ${url}`);
@@ -160,7 +160,7 @@ export default function Suivi() {
                 </div>
                 {premier && (
                   <div className="suivi-gobelet" aria-hidden="true">
-                    <Image src={`/lattes/photo/${premier.id}.webp`} alt="" width={440} height={760} sizes="(max-width: 640px) 34vw, 200px" priority />
+                    <Image src={`/lattes/photo/${premier.photo ?? premier.id}.webp`} alt="" width={440} height={760} sizes="(max-width: 640px) 34vw, 200px" priority />
                     <BadgeEsther className="badge-suivi" /> {/* slop-ok : badge rond demandé, la signature d’Esther */}
                   </div>
                 )}
@@ -293,7 +293,7 @@ export default function Suivi() {
             </p>
             {vue.remise > 0 && (
               <p className="total">
-                <span>Carte de la Society, latté offert</span>
+                <span>Carte de la Society, article offert</span>
                 <strong>− {fcfa(vue.remise)}</strong>
               </p>
             )}
@@ -312,8 +312,8 @@ export default function Suivi() {
               <h2>Votre carte de la Society</h2>
               <p>
                 {vue.carte.offert
-                  ? "Votre prochain latté est offert. Il se déduit tout seul à la prochaine commande passée avec le même numéro."
-                  : `${vue.carte.tampons} latté${vue.carte.tampons > 1 ? "s" : ""} sur 9. Le dixième est offert.`}
+                  ? "Votre prochain article est offert. Il se déduit tout seul à la prochaine commande passée avec le même numéro."
+                  : `${vue.carte.tampons} article${vue.carte.tampons > 1 ? "s" : ""} sur 9. Le dixième est offert.`}
               </p>
               <p className="tampons" aria-hidden="true">
                 {Array.from({ length: 9 }, (_, i) => (
@@ -350,7 +350,7 @@ export default function Suivi() {
                       required
                       rows={3}
                       maxLength={500}
-                      placeholder="Le livreur ne trouve pas le portail. Il manque un latté."
+                      placeholder="Le livreur ne trouve pas le portail. Il manque un article."
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                     />

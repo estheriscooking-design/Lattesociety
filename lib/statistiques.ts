@@ -83,7 +83,7 @@ export function statistiques(toutes: Commande[], jours: number) {
       v.n += l.quantite;
       v.ca += (latte?.prix ?? 0) * l.quantite;
       lattes.set(nom, v);
-      if (l.lait === "vegetal") vegetal += l.quantite;
+      if (l.lait !== "classique") vegetal += l.quantite;
       for (const id of l.sirops) {
         const s = SIROPS.find((x) => x.id === id)?.nom ?? id;
         sirops.set(s, { n: (sirops.get(s)?.n ?? 0) + l.quantite });

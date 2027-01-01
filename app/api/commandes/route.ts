@@ -2,12 +2,15 @@
 import { appliquerCarte, enregistrer, modifier, preparerCommande, refusTournee } from "@/lib/commandes";
 import { creerPaiement, fedapayActif } from "@/lib/fedapay";
 import { enregistrerLogo } from "@/lib/logos";
+import { refusRayon } from "@/lib/rayons";
 
 export async function POST(req: Request) {
   const corps = await req.json().catch(() => null);
   if (!corps || typeof corps !== "object") return Response.json({ erreur: "Commande illisible." }, { status: 400 });
   const prete = preparerCommande(corps as Record<string, unknown>);
   if (typeof prete === "string") return Response.json({ erreur: prete }, { status: 400 });
+  const indispo = await refusRayon(prete.lignes);
+  if (indispo) return Response.json({ erreur: indispo }, { status: 409 });
   const plein = await refusTournee(prete);
   if (plein) return Response.json({ erreur: plein }, { status: 409 });
   if (!fedapayActif() && process.env.NODE_ENV === "production") {

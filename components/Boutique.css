@@ -1049,3 +1049,9 @@
   .boutique .ajouter-panier { flex: 1; min-width: 0; gap: 8px; padding: 0 12px; font-size: 13.5px; }
   .boutique .quantite-produit { flex: none; grid-template-columns: 40px 24px 40px; }
 }
+
+/* Les trois rayons, au-dessus du produit */
+.rayons { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 4px 16px 8px; position: relative; z-index: 2; }
+.rayons button small { display: block; font-size: 11px; font-weight: 600; }
+.rayon-vide { display: grid; justify-items: center; align-content: center; gap: 16px; min-height: 55svh; padding: 24px; text-align: center; }
+.rayon-vide .titre-geant { order: -1; margin: 0; }

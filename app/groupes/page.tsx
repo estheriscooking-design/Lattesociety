@@ -8,6 +8,7 @@ import Tournees from "@/components/Tournees";
 import { verifierEnFrancais } from "@/lib/formulaire";
 import {
   LAITS,
+  laitsDe,
   CARTE as EN_VENTE,
   LIMITE_GROUPE,
   MINI_GROUPE,
@@ -24,13 +25,19 @@ import {
 const CARTE = EN_VENTE.filter((l) => !l.libre);
 
 const VERSIONS = LAITS.flatMap((lait) =>
-  lait.id === "vegetal"
+  lait.id !== "classique"
     ? [
         { id: lait.id, nom: lait.nom, prix: lait.prix, lait: lait.id, mousse: undefined },
-        { id: "vegetal-sans", nom: `${lait.nom}, sans cold foam`, prix: lait.prix, lait: lait.id, mousse: "sans" as const },
+        { id: `${lait.id}-sans`, nom: `${lait.nom}, sans cold foam`, prix: lait.prix, lait: lait.id, mousse: "sans" as const },
       ]
     : [{ id: lait.id, nom: lait.nom, prix: lait.prix, lait: lait.id, mousse: undefined }],
 );
+
+// Chaque boisson n'a que ses laits
+const versionsDe = (latte: (typeof CARTE)[number]) =>
+  laitsDe(latte).length === 0
+    ? [{ id: "unite", nom: "À l’unité", prix: 0, lait: "classique", mousse: undefined }]
+    : VERSIONS.filter((v) => laitsDe(latte).some((o) => o.id === v.lait));
 
 const provenance = () => {
   try {
@@ -80,7 +87,7 @@ export default function Groupes() {
   });
 
   const lignes: Ligne[] = CARTE.flatMap((latte) =>
-    VERSIONS.flatMap((lait) => {
+    versionsDe(latte).flatMap((lait) => {
       const quantite = quantites[`${latte.id}|${lait.id}`] ?? 0;
       if (!quantite) return [];
       const l = { latte: latte.id, lait: lait.lait, mousse: lait.mousse, sirops: [], supplements: [], quantite };
@@ -127,14 +134,14 @@ export default function Groupes() {
       </Link>
       <h1>Pour le bureau ou la fête.</h1>
       <p>
-        Dix lattés ou plus, livrés en une seule fois à l’heure de votre réunion ou de votre fête. Un prénom sur chaque
+        Dix articles ou plus, livrés en une seule fois à l’heure de votre réunion ou de votre fête. Un prénom sur chaque
         gobelet, offert. Commandez la veille avant {heureEnClair(LIMITE_GROUPE)}, le paiement se fait en ligne, en une
         fois, par MTN MoMo ou Moov Money.
       </p>
 
       <form className="groupe" onSubmit={payer} {...verifierEnFrancais}>
         <section className="suivi-detail">
-          <h2>Les lattés</h2>
+          <h2>La carte</h2>
           <ul className="lignes">
             {CARTE.map((latte) => (
               <li key={latte.id} className="ligne">
@@ -143,7 +150,7 @@ export default function Groupes() {
                   <strong>{latte.nom}</strong>
                 </div>
                 <div className="groupe-laits">
-                  {VERSIONS.map((lait) => {
+                  {versionsDe(latte).map((lait) => {
                     const cle = `${latte.id}|${lait.id}`;
                     return (
                       <div key={lait.id} className="groupe-lait">
@@ -153,7 +160,7 @@ export default function Groupes() {
                         <div className="compteur">
                           <button
                             type="button"
-                            aria-label={`Un ${latte.nom} au ${lait.nom.toLowerCase()} de moins`}
+                            aria-label={`Un ${latte.nom} de moins, ${lait.nom.toLowerCase()}`}
                             disabled={!quantites[cle]}
                             onClick={() => changer(cle, -1)}
                           >
@@ -162,7 +169,7 @@ export default function Groupes() {
                           <output>{quantites[cle] ?? 0}</output>
                           <button
                             type="button"
-                            aria-label={`Un ${latte.nom} au ${lait.nom.toLowerCase()} de plus`}
+                            aria-label={`Un ${latte.nom} de plus, ${lait.nom.toLowerCase()}`}
                             onClick={() => changer(cle, 1)}
                           >
                             +
@@ -177,8 +184,8 @@ export default function Groupes() {
           </ul>
           <p>Crème incluse. La crème (cold foam) contient du lait.</p>
           <p>
-            {gobelets} latté{gobelets > 1 ? "s" : ""} choisi{gobelets > 1 ? "s" : ""}.
-            {gobelets === 0 ? ` Choisissez au moins ${MINI_GROUPE} lattés.` : manque > 0 ? ` Ajoutez-en encore ${manque} pour arriver à ${MINI_GROUPE}.` : ""}
+            {gobelets} article{gobelets > 1 ? "s" : ""} choisi{gobelets > 1 ? "s" : ""}.
+            {gobelets === 0 ? ` Choisissez au moins ${MINI_GROUPE} articles.` : manque > 0 ? ` Ajoutez-en encore ${manque} pour arriver à ${MINI_GROUPE}.` : ""}
           </p>
         </section>
 
@@ -310,7 +317,7 @@ export default function Groupes() {
           <h2>À payer</h2>
           <p className="total">
             <span>
-              {gobelets} latté{gobelets > 1 ? "s" : ""}
+              {gobelets} article{gobelets > 1 ? "s" : ""}
             </span>
             <strong>{fcfa(total)}</strong>
           </p>
@@ -334,7 +341,7 @@ export default function Groupes() {
             </p>
           )}
           <button className="bouton bouton-grand bouton-large" disabled={envoi || manque > 0}>
-            {envoi ? "Un instant…" : manque > 0 ? `Ajoutez ${manque} latté${manque > 1 ? "s" : ""}` : `Payer ${fcfa(total + supplement + frais)}`}
+            {envoi ? "Un instant…" : manque > 0 ? `Ajoutez ${manque} article${manque > 1 ? "s" : ""}` : `Payer ${fcfa(total + supplement + frais)}`}
           </button>
           {refus && (
             <p className="erreur" role="alert">

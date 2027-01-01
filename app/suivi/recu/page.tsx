@@ -47,7 +47,7 @@ export default function Recu() {
   const fond = premier?.fond ?? "#F9CF9A";
   const teinte = premier?.teinte ?? "#4d2f2f";
   // Les ingrédients du latté commandé, sans doublon, complétés si le latté en a moins de cinq.
-  const autour = [...new Set([...(premier ? (INGREDIENTS[premier.id] ?? []).map((g) => g.nom) : []), ...PAR_DEFAUT])].slice(0, PLACES.length);
+  const autour = [...new Set([...(premier ? (INGREDIENTS[premier.photo ?? premier.id] ?? []).map((g) => g.nom) : []), ...PAR_DEFAUT])].slice(0, PLACES.length);
   const sousTotal = vue ? vue.total - vue.frais + vue.remise : 0;
   const paye = vue && vue.statut !== "attente" && vue.statut !== "annulee";
 

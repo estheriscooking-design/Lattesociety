@@ -7,7 +7,7 @@ import path from "node:path";
 import {
   CAPACITE,
   CARTE,
-  LAITS,
+  laitsDe,
   LATTES,
   MINI_GROUPE,
   PERSONNALISATIONS,
@@ -118,28 +118,28 @@ export function preparerCommande(corps: Record<string, unknown>): Commande | str
   const lignes: Ligne[] = [];
   for (const b of brutes as Record<string, unknown>[]) {
     const latte = CARTE.find((l) => l.id === b?.latte);
-    if (!latte) return "Un latté de votre commande n’est plus à la carte. Rechargez la page.";
+    if (!latte) return "Un article de votre commande n’est plus à la carte. Rechargez la page.";
     const quantite = Math.floor(Number(b.quantite));
-    if (!(quantite >= 1 && quantite <= (enGroupe ? 100 : 20))) return "La quantité d’un latté n’est pas valable.";
-    const lait = LAITS.some((o) => o.id === b.lait) ? (b.lait as string) : "classique";
+    if (!(quantite >= 1 && quantite <= (enGroupe ? 100 : 20))) return "La quantité d’un article n’est pas valable.";
+    const lait = laitsDe(latte).some((o) => o.id === b.lait) ? (b.lait as string) : "classique";
     const sirops = latte.libre ? ids(b.sirops, SIROPS) : [];
     const supplements = latte.libre ? ids(b.supplements, SUPPLEMENTS) : [];
     if (sirops.length > MAX_SIROPS || supplements.length > MAX_DESSUS)
       return `Le latté composé accepte ${MAX_SIROPS} sirops et ${MAX_DESSUS} dessus au plus.`;
     const sucre = b.sucre === "moins" ? ("moins" as const) : undefined;
-    const mousse = lait === "vegetal" && !latte.libre && b.mousse === "sans" ? ("sans" as const) : undefined;
+    const mousse = lait !== "classique" && !latte.libre && b.mousse === "sans" ? ("sans" as const) : undefined;
     const l = { latte: latte.id, lait, sirops, supplements, quantite, sucre, mousse };
     lignes.push({ ...l, cle: cleLigne(l) });
   }
   if (lignes.length === 0) return "Votre commande est vide.";
   if (!enGroupe && lignes.reduce((s, l) => s + l.quantite, 0) >= MINI_GROUPE)
-    return `À partir de ${MINI_GROUPE} lattés, passez par la commande de groupe.`;
+    return `À partir de ${MINI_GROUPE} articles, passez par la commande de groupe.`;
   let groupe: Commande["groupe"] = null;
   if (enGroupe) {
     if (lignes.some((l) => LATTES.find((x) => x.id === l.latte)?.libre))
       return "Le latté à composer ne se commande pas en groupe.";
     if (lignes.reduce((s, l) => s + l.quantite, 0) < MINI_GROUPE)
-      return `Une commande de groupe commence à ${MINI_GROUPE} lattés.`;
+      return `Une commande de groupe commence à ${MINI_GROUPE} articles.`;
     const p = PERSONNALISATIONS.find((x) => x.id === corps.perso) ?? PERSONNALISATIONS[0];
     const nombre = lignes.reduce((s, l) => s + l.quantite, 0);
     const perso = {

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import FeuillesDeRoute from "@/components/FeuillesDeRoute";
 import TableauDeBord from "@/components/TableauDeBord";
+import RayonsEsther from "@/components/RayonsEsther";
 import { LATTES, detailLigne, fcfa, type Ligne } from "@/lib/carte";
 
 type Statut =
@@ -79,7 +80,7 @@ const whatsapp = (telephone: string, message: string) => {
 };
 const messageDepart = (c: Commande, origine: string) =>
   c.cadeau
-    ? `Bonjour ${c.cadeau.nom}, ici Esther de The Latte Society. ${c.nom} vous offre un latté, le livreur vient de partir. Suivez-le ici : ${origine}/cadeau?k=${c.lienCadeau}`
+    ? `Bonjour ${c.cadeau.nom}, ici Esther de The Latte Society. ${c.nom} vous offre un cadeau, le livreur vient de partir. Suivez-le ici : ${origine}/cadeau?k=${c.lienCadeau}`
     : `Bonjour ${c.nom}, ici Esther de The Latte Society. Votre commande ${c.numero} vient de partir. Suivez-la ici : ${origine}/suivi?c=${c.id}`;
 
 // Le jour où la commande a été livrée (et non celui où elle a été passée)
@@ -322,6 +323,7 @@ export default function Esther() {
             simulés.
           </p>
         )}
+        <RayonsEsther />
       </header>
       {onglet === "tableau" && <TableauDeBord />}
       {onglet === "tournees" && (
@@ -417,7 +419,7 @@ export default function Esther() {
                   <p>
                     Payé {fcfa(c.total)}, dont {fcfa(c.frais)} pour le livreur.
                     {c.remise
-                      ? ` Carte de la Society : un latté offert (${fcfa(c.remise)}).`
+                      ? ` Carte de la Society : un article offert (${fcfa(c.remise)}).`
                       : ""}
                   </p>
                   {c.soucis?.map((s) => (

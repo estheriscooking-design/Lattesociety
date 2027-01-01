@@ -7,7 +7,7 @@ export type Recette = {
   milieu: string;
   haut: string; // le lait, en haut
   mousse: string;
-  dessus: "cannelle" | "speculoos" | "caramel";
+  dessus?: "cannelle" | "speculoos" | "caramel"; // absent = crème nue
   coulures: number; // marbrures le long de la paroi
 };
 
@@ -15,6 +15,10 @@ export const RECETTES: Record<string, Recette> = {
   "banana-bread": { fond: "#6e3608", milieu: "#c4842a", haut: "#ecd089", mousse: "#fbeec4", dessus: "cannelle", coulures: 5 },
   "cookies-butter-cloud": { fond: "#8a4f26", milieu: "#d4a46c", haut: "#f3e0c2", mousse: "#fffaf0", dessus: "speculoos", coulures: 3 },
   "brown-sugar-shaken-espresso": { fond: "#261005", milieu: "#7a3a14", haut: "#cf9c66", mousse: "#f3dfbd", dessus: "caramel", coulures: 14 },
+  // Broyé avec la glace : un vert presque uni (#7E9A45, mesuré sur les photos d’Esther)
+  matcha: { fond: "#6c8636", milieu: "#7e9a45", haut: "#a9bd73", mousse: "#f6f3e0", coulures: 3 },
+  "frappe-pistache": { fond: "#87984c", milieu: "#a8b96c", haut: "#d3dea4", mousse: "#f6f3e0", coulures: 4 },
+  "frappe-chocolat-blanc": { fond: "#d9bd86", milieu: "#ecdcb6", haut: "#fbf3e0", mousse: "#fffaf0", coulures: 5 },
 };
 
 export const BRUN = "#4d2f2f";

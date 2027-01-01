@@ -9,9 +9,9 @@ import "./globals.css";
 const archivo = Archivo({ variable: "--f-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
-  title: "The Latte Society, lattés glacés livrés à Cotonou et Calavi",
+  title: "The Latte Society, lattés, frappés et cookies livrés à Cotonou et Calavi",
   description:
-    "Lattés glacés signature, préparés à la commande par Esther et livrés à Cotonou et Abomey-Calavi, du lundi au samedi.",
+    "Lattés glacés et frappés, préparés à la commande par Esther et livrés à Cotonou et Abomey-Calavi, du lundi au samedi.",
 };
 
 export const viewport: Viewport = { themeColor: "#4D2F2F" };

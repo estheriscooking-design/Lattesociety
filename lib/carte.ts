@@ -2,7 +2,18 @@
 // Les prix sont en FCFA. Un prix `null` veut dire « pas encore fixé par Esther » :
 // l'option s'affiche sans montant et n'ajoute rien au total.
 
+// Les trois rayons du site (décision d'Esther, 01/01/2027). Chacun peut être mis « pas disponible » depuis /esther.
+export const RAYONS = [
+  { id: "latte", nom: "Lattés", un: "Latté glacé", prix: 2000 },
+  { id: "frappuccino", nom: "Frappés", un: "Frappé, glace pilée", prix: 2500 },
+  { id: "cookie", nom: "Cookies", un: "Cookie", prix: 2000 },
+] as const;
+export type Rayon = (typeof RAYONS)[number]["id"];
+
 export type Latte = {
+  rayon?: Rayon; // absent = latté
+  laits?: string[]; // les laits proposés ; absent = entier ou végétal pour un latté, entier pour un frappé
+  photo?: string; // photo et ingrédients empruntés à un autre produit, en attendant les siens
   id: string;
   nom: string;
   texte: string; // À FAIRE RELIRE par Esther : descriptions écrites d'après le nom seul.
@@ -143,6 +154,60 @@ export const LATTES: Latte[] = [
   },
 ];
 
+// Les frappés (« Frappuccino » est une marque déposée), au lait entier seulement. Leurs saveurs sont les leurs,
+// pas celles des lattés (Esther, 01/01/2027). Matcha : glace, poudre et sirop de matcha, sans café.
+// Les autres saveurs sont à venir. La crème incluse est À CONFIRMER.
+LATTES.push({
+  ...LATTES.find((x) => x.id === "matcha")!,
+  id: "frappe-matcha",
+  nom: "Matcha Frappé",
+  texte: "Poudre et sirop de matcha, lait et glaçons, broyés ensemble. Sans café.",
+  rayon: "frappuccino",
+  photo: "matcha",
+  prix: 2500,
+  masque: false,
+  laits: ["classique", "avoine"], // décidé le 01/01/2027 : le client choisit
+});
+
+// Liste d'Esther du 01/01/2027 : trois lattés, trois frappés (matcha, pistache, chocolat blanc), des cookies.
+// Textes, couleurs et allergènes À FAIRE VALIDER PAR ESTHER ; café des deux frappés non précisé.
+const base = LATTES.find((x) => x.id === "matcha")!;
+const autre = (l: Partial<Latte> & Pick<Latte, "id" | "nom" | "texte" | "prix" | "teinte" | "haut" | "bas" | "fond" | "cafe" | "allergenes">): Latte => ({
+  ...base,
+  sirop: null,
+  masque: false,
+  photo: undefined,
+  rayon: "frappuccino",
+  ...l,
+});
+LATTES.push(
+  autre({
+    id: "frappe-pistache", nom: "Pistache Frappé", sirop: "Pistache", prix: 2500,
+    texte: "Pistache, lait entier et glaçons, broyés ensemble, sous un nuage de crème.",
+    teinte: "#8A9A4B", haut: "#CBD79A", bas: "#9DAD63", fond: "#E6EBC6",
+    cafe: "À préciser", allergenes: ["lait", "fruits à coque (pistache)"],
+  }),
+  autre({
+    id: "frappe-chocolat-blanc", nom: "Chocolat Blanc Frappé", sirop: "Chocolat blanc", prix: 2500,
+    texte: "Chocolat blanc, lait entier et glaçons, broyés ensemble, sous un nuage de crème.",
+    teinte: "#B08A52", haut: "#FBF1DC", bas: "#E8D2A6", fond: "#F8EBD0",
+    cafe: "À préciser", allergenes: ["lait", "soja possible (chocolat)"],
+  }),
+  autre({
+    id: "cookie-chocolat", nom: "Cookie au chocolat", prix: 2000, rayon: "cookie", laits: [],
+    texte: "Un cookie aux pépites de chocolat.",
+    teinte: "#6B3F22", haut: "#D9A866", bas: "#B87E40", fond: "#F2DFC0",
+    cafe: "Sans café", allergenes: ["gluten", "œufs", "lait", "soja possible (chocolat)"],
+  }),
+);
+
+export const rayonDe = (l: Latte): Rayon => l.rayon ?? "latte";
+export const laitsDe = (l: Latte): Option[] => {
+  const ids = l.laits ?? (rayonDe(l) === "latte" ? ["classique", "vegetal"] : ["classique"]);
+  return LAITS.filter((o) => ids.includes(o.id));
+};
+export const photoDe = (l: Latte) => l.photo ?? l.id;
+
 // La carte en vente. LATTES garde tout, pour retrouver le nom et le prix d'une ancienne commande.
 // Depuis le 30/12/2026 : Banana Bread, Creamy Cloud et Brown Sugar (décision de Jonathan).
 export const CARTE = LATTES.filter((l) => !l.masque);
@@ -156,8 +221,11 @@ export type Option = { id: string; nom: string; prix: number | null };
 
 export const LAITS: Option[] = [
   { id: "classique", nom: "Lait entier", prix: 0 },
-  // L’avoine remplace le lait entier, pour les intolérants au lactose : on montre le prix de la boisson, pas un « supplément ».
-  { id: "vegetal", nom: "Lait d’avoine", prix: 500 }, // 500 F décidé par Jonathan le 30/12/2026
+  // Esther, 01/01/2027 : pour les lattés, lait entier ou végétal, au même prix. L'avoine est réservée aux matchas.
+  // À VÉRIFIER avant mise en ligne : quel lait végétal exactement (Peak et Bonnet Rouge sont des laits de vache).
+  { id: "vegetal", nom: "Lait végétal", prix: 0 },
+  // Pour le matcha. PRIX À FIXER par Jonathan : 0 en attendant (l'avoine coûte environ 640 F de plus par gobelet).
+  { id: "avoine", nom: "Lait d’avoine", prix: 0 },
 ];
 
 // Le sucre ne change pas le prix. « Normal » n'est pas écrit dans la commande.
@@ -473,7 +541,7 @@ export type Ligne = {
   supplements: string[];
   quantite: number;
   sucre?: "moins";
-  mousse?: "sans"; // seulement avec le lait d’avoine : la cold foam est faite à la crème, donc au lait
+  mousse?: "sans"; // seulement avec le lait végétal ou d’avoine : la cold foam est faite à la crème, donc au lait
 };
 
 export const cleLigne = (l: Omit<Ligne, "cle" | "quantite">) =>
@@ -503,13 +571,14 @@ export function prixLigne(l: Ligne): number {
 }
 
 export function detailLigne(l: Ligne, avecLait = true): string {
-  const parts = avecLait ? [trouve(LAITS, l.lait)?.nom] : [];
+  const cookie = LATTES.find((x) => x.id === l.latte)?.rayon === "cookie";
+  const parts = avecLait && !cookie ? [trouve(LAITS, l.lait)?.nom] : [];
   for (const id of l.sirops) {
     const sirop = trouve(SIROPS, id);
     if (sirop) parts.push(`sirop ${sirop.nom.toLowerCase()}`);
   }
   for (const id of l.supplements) parts.push(trouve(SUPPLEMENTS, id)?.nom);
-  if (l.lait === "vegetal" && !LATTES.find((x) => x.id === l.latte)?.libre) parts.push(l.mousse ? "sans cold foam" : "avec cold foam");
+  if (l.lait !== "classique" && !LATTES.find((x) => x.id === l.latte)?.libre) parts.push(l.mousse ? "sans cold foam" : "avec cold foam");
   if (l.sucre === "moins") parts.push("moins sucré");
   return parts.filter(Boolean).join(", ");
 }

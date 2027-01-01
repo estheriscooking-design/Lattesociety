@@ -281,7 +281,7 @@ export default function TableauDeBord() {
 
       <section className="chiffres" aria-label="Les habitudes">
         <Chiffre
-          titre="Lait végétal"
+          titre="Végétal ou avoine"
           valeur={`${d.parts.vegetal} %`}
           note="des gobelets"
         />

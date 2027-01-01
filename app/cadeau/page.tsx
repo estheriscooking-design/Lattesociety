@@ -16,9 +16,9 @@ type Vue = {
 
 const ETAT: Record<Vue["statut"], string> = {
   payee: "Esther a reçu la commande.",
-  preparation: "Esther is cooking. Votre latté est en préparation.",
+  preparation: "Esther is cooking. Votre commande est en préparation.",
   "en-route": "Le livreur est parti. Gardez votre téléphone près de vous.",
-  livree: "Votre latté est livré. Bonne dégustation.",
+  livree: "Votre commande est livrée. Bonne dégustation.",
   annulee: "Cette commande a été annulée.",
 };
 
@@ -61,7 +61,7 @@ export default function Cadeau() {
       {!vue && !introuvable && <p>Un instant.</p>}
       {vue && (
         <>
-          <h1>{vue.pour}, {vue.de} vous offre un latté.</h1>
+          <h1>{vue.pour}, {vue.de} vous offre un petit plaisir.</h1>
           {vue.mot && <p className="mot">« {vue.mot} »</p>}
           <p>{ETAT[vue.statut]}</p>
           <section className="suivi-detail">

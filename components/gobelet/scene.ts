@@ -163,7 +163,7 @@ export async function creerScene(canvas: HTMLCanvasElement, contenance: string, 
       return new THREE.Vector3(x, sommet(x, z) + 0.012, z);
     }),
   );
-  const dessus: Record<Recette["dessus"], THREE.Object3D> = {
+  const dessus: Record<NonNullable<Recette["dessus"]>, THREE.Object3D> = {
     cannelle: semis(420, new THREE.TetrahedronGeometry(0.022), "#9a5520"),
     speculoos: semis(90, new THREE.DodecahedronGeometry(0.052), "#b8702f"),
     caramel: new THREE.Mesh(
@@ -258,7 +258,7 @@ export async function creerScene(canvas: HTMLCanvasElement, contenance: string, 
     surfaceMat.color.set(r.haut);
     socle.color.set(r.fond);
     moussePropre.color.set(r.mousse);
-    (Object.keys(dessus) as Recette["dessus"][]).forEach((k) => (dessus[k].visible = k === r.dessus));
+    (Object.keys(dessus) as NonNullable<Recette["dessus"]>[]).forEach((k) => (dessus[k].visible = k === r.dessus));
   };
   habiller();
 

@@ -7,7 +7,7 @@ import { mesurer } from "@/lib/mesure";
 import { verifierEnFrancais } from "@/lib/formulaire";
 import Link from "next/link";
 import {
-  LAITS,
+  laitsDe,
   MOUSSES,
   LATTES,
   MINI_GROUPE,
@@ -186,7 +186,7 @@ export default function Commande({
     setPanier((p) => {
       const ligne = p.find((l) => l.cle === cle);
       if (!ligne || ligne.lait === lait) return p;
-      const mousse = lait === "vegetal" ? ligne.mousse : undefined;
+      const mousse = lait !== "classique" ? ligne.mousse : undefined;
       const nouvelle = { ...ligne, lait, mousse, cle: cleLigne({ ...ligne, lait, mousse }) };
       const jumelle = p.find((l) => l.cle === nouvelle.cle);
       if (jumelle)
@@ -258,7 +258,7 @@ export default function Commande({
       carte={
         etape === "recap" && carte && remise === 0 ? (
           <p className="recu-carte">
-            Carte de la Society : {carte.tampons} latté{carte.tampons > 1 ? "s" : ""} sur {carte.sur}. Le dixième est offert.
+            Carte de la Society : {carte.tampons} article{carte.tampons > 1 ? "s" : ""} sur {carte.sur}. Le dixième est offert.
           </p>
         ) : null
       }
@@ -278,7 +278,7 @@ export default function Commande({
             {etape === "panier" ? "Mon panier" : etape === "livraison" ? "Commander" : "Récapitulatif"}
           </h2>
           {etape === "panier" && gobelets > 0 && (
-            <span className="pastille-titre" aria-label={`${gobelets} latté${gobelets > 1 ? "s" : ""}`}>{gobelets}</span>
+            <span className="pastille-titre" aria-label={`${gobelets} article${gobelets > 1 ? "s" : ""}`}>{gobelets}</span>
           )}
           <button type="button" className="fermer-panneau" aria-label="Fermer" onClick={onFermer}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
@@ -318,7 +318,7 @@ export default function Commande({
                 </p>
               )}
               {panier.length === 0 && (
-                <p>Votre panier est vide. Choisissez un latté pour l’ajouter.</p>
+                <p>Votre panier est vide. Ajoutez un article de la carte.</p>
               )}
               <ul className="lignes-panier">
                 {panier.map((l) => {
@@ -327,13 +327,13 @@ export default function Commande({
                   return (
                     <li key={l.cle} className="ligne-panier">
                       <span className="vignette-liste" style={{ background: latte.fond }}>
-                        <Image src={`/lattes/photo/${latte.id}.webp`} alt="" width={440} height={760} sizes="44px" />
+                        <Image src={`/lattes/photo/${latte.photo ?? latte.id}.webp`} alt="" width={440} height={760} sizes="44px" />
                       </span>
                       <div className="ligne-texte">
                         <strong>{latte.nom}</strong>
                         {detailLigne(l, false) && <span>{detailLigne(l, false)}</span>}
-                        <span className="laits" role="group" aria-label={`Lait du ${latte.nom}`}>
-                          {LAITS.map((o) => (
+                        {laitsDe(latte).length > 0 && <span className="laits" role="group" aria-label={`Lait du ${latte.nom}`}>
+                          {laitsDe(latte).map((o) => (
                             <button
                               key={o.id}
                               type="button"
@@ -344,8 +344,8 @@ export default function Commande({
                               {o.nom} · {fcfa(latte.prix + (o.prix ?? 0))}
                             </button>
                           ))}
-                        </span>
-                        {l.lait === "vegetal" && !latte.libre && (
+                        </span>}
+                        {l.lait !== "classique" && !latte.libre && (
                           <span className="laits" role="group" aria-label={`Cold foam du ${latte.nom}`}>
                             {MOUSSES.map((o) => (
                               <button
@@ -404,7 +404,7 @@ export default function Commande({
                   </p>
                   {gobelets >= MINI_GROUPE ? (
                     <>
-                      <p>À partir de {MINI_GROUPE} lattés, c’est une commande de groupe : la veille au plus tard, avec sa propre livraison.</p>
+                      <p>À partir de {MINI_GROUPE} articles, c’est une commande de groupe : la veille au plus tard, avec sa propre livraison.</p>
                       <Link className="bouton bouton-grand bouton-large" href="/groupes" onClick={onFermer}>
                         Commander pour un groupe
                       </Link>
@@ -569,7 +569,7 @@ export default function Commande({
       {large && (
         <aside className="cote-recu" aria-label="Votre commande" style={{ background: premier?.fond }}>
           {premier && (
-            <Image className="produit-recu" src={`/lattes/photo/${premier.id}.webp`} alt="" width={440} height={760} sizes="160px" />
+            <Image className="produit-recu" src={`/lattes/photo/${premier.photo ?? premier.id}.webp`} alt="" width={440} height={760} sizes="160px" />
           )}
           {recu}
         </aside>
@@ -628,7 +628,7 @@ function Recu({
         </div>
         {remise > 0 && (
           <div>
-            <dt>Carte de la Society, latté offert</dt>
+            <dt>Carte de la Society, article offert</dt>
             <dd>− {fcfa(remise)}</dd>
           </div>
         )}

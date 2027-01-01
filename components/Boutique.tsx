@@ -14,11 +14,16 @@ import {
   CONTENANCE,
   CREME,
   LAITS,
+  laitsDe,
   MOUSSES,
   CARTE,
   LATTES,
   LIVRAISON,
   HORAIRES_TEXTE,
+  RAYONS,
+  photoDe,
+  rayonDe,
+  type Rayon,
   MAX_DESSUS,
   MAX_SIROPS,
   SIROPS,
@@ -50,7 +55,10 @@ export default function Boutique() {
   const [quantite, setQuantite] = useState(1);
   const [lait, setLait] = useState("classique");
   const [mousse, setMousse] = useState("avec");
-  const sansMousse = lait === "vegetal" && mousse === "sans" ? ("sans" as const) : undefined;
+  // Chaque boisson a ses laits ; un choix qu'elle n'a pas retombe sur le lait entier
+  const laits = laitsDe(CARTE[latte]);
+  const laitActif = laits.some((o) => o.id === lait) ? lait : "classique";
+  const sansMousse = laitActif !== "classique" && mousse === "sans" ? ("sans" as const) : undefined;
   const [panneau, setPanneau] = useState<Panneau>(null);
   const [panier, setPanier] = useState<Ligne[]>([]);
   const [compose, setCompose] = useState(false);
@@ -65,6 +73,15 @@ export default function Boutique() {
   const [decouvert, setDecouvert] = useState(false);
   const [ajoute, setAjoute] = useState(false);
   const gobelet = useRef<Commandes>(null);
+  const [rayon, setRayon] = useState<Rayon>("latte");
+  const [fermes, setFermes] = useState<string[]>([]);
+
+  useEffect(() => {
+    fetch("/api/rayons", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => setFermes(j.fermes ?? []))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     try {
@@ -120,8 +137,21 @@ export default function Boutique() {
   const total = panier.reduce((s, l) => s + prixLigne(l), 0);
   const nombre = panier.reduce((s, l) => s + l.quantite, 0);
   const actif = CARTE[latte];
+  const infos = RAYONS.find((r) => r.id === rayon)!;
+  const duRayon = CARTE.filter((l) => rayonDe(l) === rayon);
+  const ferme = fermes.includes(rayon);
+
+  const choisirRayon = (r: Rayon) => {
+    const premier = CARTE.findIndex((l) => rayonDe(l) === r);
+    if (r === "cookie" || premier < 0) setTroisD(false); // pas de gobelet 3D pour un cookie
+    if (premier >= 0 && rayonDe(actif) !== r) setLatte(premier);
+    setQuantite(1);
+    setRayon(r);
+  };
 
   const choisir = (index: number) => {
+    setRayon(rayonDe(CARTE[index]));
+    if (rayonDe(CARTE[index]) === "cookie") setTroisD(false);
     if (index !== latte) setSens(index > latte ? 1 : -1);
     setLatte(index);
     setQuantite(1);
@@ -130,7 +160,11 @@ export default function Boutique() {
   // Un pas vers le latté suivant (1) ou précédent (-1) : flèches, glissement, clavier.
   const pas = useCallback((delta: number) => {
     setSens(delta);
-    setLatte((l) => (l + delta + CARTE.length) % CARTE.length);
+    // On tourne dans le rayon affiché, sans passer au voisin
+    setLatte((l) => {
+      const voisins = CARTE.flatMap((x, i) => (rayonDe(x) === rayonDe(CARTE[l]) ? [i] : []));
+      return voisins[(voisins.indexOf(l) + delta + voisins.length) % voisins.length];
+    });
     setQuantite(1);
   }, []);
 
@@ -150,11 +184,11 @@ export default function Boutique() {
       setCompose(true);
       return;
     }
-    ajouter({ latte: actif.id, lait, sirops: [], supplements: [], quantite, mousse: sansMousse });
+    ajouter({ latte: actif.id, lait: laitActif, sirops: [], supplements: [], quantite, mousse: sansMousse });
     mesurer(`ajout:${actif.id}`);
     setQuantite(1);
     gobelet.current?.rebondir();
-    envoler(gobelet.current?.photo() ?? `/lattes/photo/${actif.id}.webp`);
+    envoler(gobelet.current?.photo() ?? `/lattes/photo/${photoDe(actif)}.webp`);
     setAjoute(true);
     window.setTimeout(() => setAjoute(false), 1300);
   };
@@ -187,7 +221,7 @@ export default function Boutique() {
       setCompose(true);
       return;
     }
-    const ligne = { latte: actif.id, lait, sirops: [], supplements: [], quantite: 1, mousse: sansMousse };
+    const ligne = { latte: actif.id, lait: laitActif, sirops: [], supplements: [], quantite: 1, mousse: sansMousse };
     setPanier([{ ...ligne, cle: cleLigne(ligne) }]);
     setOuvert(true);
   };
@@ -200,11 +234,11 @@ export default function Boutique() {
           <span>The Latte Society</span>
         </a>
         <nav className="nav-entete" aria-label="Rubriques">
-          <button type="button" onClick={() => setPanneau("lattes")}>Lattés</button>
+          <button type="button" onClick={() => setPanneau("lattes")}>La carte</button>
           <button type="button" onClick={() => setPanneau("faq")}>Questions</button>
         </nav>
         <div className="actions-entete">
-          <button className="bouton-panier" type="button" onClick={ouvrirCommande} aria-label={`Ouvrir le panier, ${nombre} latté${nombre > 1 ? "s" : ""}`}>
+          <button className="bouton-panier" type="button" onClick={ouvrirCommande} aria-label={`Ouvrir le panier, ${nombre} article${nombre > 1 ? "s" : ""}`}>
             <IconePanier />
             <span>Mon panier</span>
             <span className="nombre-panier" aria-live="polite">{nombre}</span>
@@ -216,6 +250,20 @@ export default function Boutique() {
       </header>
 
       <main id="haut" className="boutique-principale">
+        <div className="rayons" role="group" aria-label="Rayons">
+          {RAYONS.map((r) => (
+            <button key={r.id} type="button" className={rayon === r.id ? "lait lait-choisi" : "lait"} aria-pressed={rayon === r.id} onClick={() => choisirRayon(r.id)}>
+              {r.nom}
+              {fermes.includes(r.id) && <small>pas disponible</small>}
+            </button>
+          ))}
+        </div>
+        {duRayon.length === 0 ? (
+          <section className="rayon-vide">
+            <h1 className="titre-geant">{infos.nom}</h1>
+            <p>{ferme ? "Pas disponible pour le moment." : `Bientôt disponible, à ${fcfa(infos.prix)}.`}</p>
+          </section>
+        ) : (
         <section className="produit" aria-labelledby="nom-latte">
           <div
             className={troisD ? "image-produit en-3d" : "image-produit"}
@@ -234,7 +282,7 @@ export default function Boutique() {
             {/* Tous les gobelets restent montés : changer de latté ne recharge rien, il n'y a plus de blanc. */}
             {CARTE.map((l, index) => (
               <div key={l.id} className={index === latte ? "scene-latte scene-active" : "scene-latte"} aria-hidden={index !== latte}>
-                {(INGREDIENTS[l.id] ?? []).map((g, n) => (
+                {(INGREDIENTS[photoDe(l)] ?? []).map((g, n) => (
                   <Image
                     key={g.nom + n}
                     className="ingredient-flottant"
@@ -249,9 +297,9 @@ export default function Boutique() {
                 ))}
                 <Image
                   className="gobelet-produit"
-                  src={`/lattes/photo/${l.id}.webp`}
-                  alt={index === latte ? `${l.nom}, latté glacé préparé par Esther` : ""}
-                  width={GOBELET[l.id] ?? 440}
+                  src={`/lattes/photo/${photoDe(l)}.webp`}
+                  alt={index === latte ? `${l.nom}, préparé par Esther` : ""}
+                  width={GOBELET[photoDe(l)] ?? 440}
                   height={760}
                   preload={index === latte}
                   loading="eager"
@@ -259,14 +307,16 @@ export default function Boutique() {
                 />
               </div>
             ))}
-            <Gobelet3D
-              etat={{ latte: actif.id, sens, mousse: !sansMousse, avoine: lait === "vegetal", ouvert: decouvert }}
-              contenance={CONTENANCE}
-              commandes={gobelet}
-              onPret={setTroisD}
-              onCouvercle={() => setDecouvert((v) => !v)}
-              onPas={pas}
-            />
+            {rayon !== "cookie" && (
+              <Gobelet3D
+                etat={{ latte: photoDe(actif), sens, mousse: !sansMousse, avoine: laitActif !== "classique", ouvert: decouvert }}
+                contenance={CONTENANCE}
+                commandes={gobelet}
+                onPret={setTroisD}
+                onCouvercle={() => setDecouvert((v) => !v)}
+                onPas={pas}
+              />
+            )}
             <BadgeEsther key={actif.id} />
             {troisD && (
               <button type="button" className="bouton-couvercle" aria-pressed={decouvert} onClick={() => setDecouvert((v) => !v)}>
@@ -275,12 +325,12 @@ export default function Boutique() {
             )}
           </div>
 
-          <div className="choix-lattes" aria-label="Choisir un latté">
-            <button className="fleche-latte" type="button" aria-label="Latté précédent" onClick={() => pas(-1)}>
+          <div className="choix-lattes" aria-label="Choisir une saveur">
+            <button className="fleche-latte" type="button" aria-label="Saveur précédente" onClick={() => pas(-1)}>
               <IconeFleche direction="gauche" />
             </button>
             <div className="rail-lattes">
-              {CARTE.map((l, index) => (
+              {CARTE.map((l, index) => rayonDe(l) !== rayon ? null : (
                 <button
                   key={l.id}
                   type="button"
@@ -289,30 +339,31 @@ export default function Boutique() {
                   aria-pressed={index === latte}
                   onClick={() => choisir(index)}
                 >
-                  <Image src={`/lattes/photo/${l.id}.webp`} alt="" width={GOBELET[l.id] ?? 440} height={760} sizes="40px" />
-                  <span>{l.nom.replace(/ (Latté|Shaken Espresso).*/, "")}</span>
+                  <Image src={`/lattes/photo/${photoDe(l)}.webp`} alt="" width={GOBELET[photoDe(l)] ?? 440} height={760} sizes="40px" />
+                  <span>{l.nom.replace(/ (Latté|Shaken Espresso|Frappé| au chocolat).*/, "")}</span>
                 </button>
               ))}
             </div>
-            <button className="fleche-latte" type="button" aria-label="Latté suivant" onClick={() => pas(1)}>
+            <button className="fleche-latte" type="button" aria-label="Saveur suivante" onClick={() => pas(1)}>
               <IconeFleche direction="droite" />
             </button>
           </div>
 
           <div className="fiche-produit">
-            <p className="format-produit">Latté glacé · {CONTENANCE} · {sansMousse ? "sans cold foam" : CREME}</p>
+            <p className="format-produit">{rayon === "cookie" ? "Cookie · à l’unité" : `${infos.un} · ${CONTENANCE} · ${sansMousse ? "sans cold foam" : CREME}`}</p>
             <h1 id="nom-latte" key={actif.id} className={actif.nom.length > 22 ? "titre-geant titre-long" : "titre-geant"} aria-label={actif.nom}>
               {actif.nom.split(" ").map((mot, i) => (
                 <span key={i} aria-hidden="true" style={{ "--i": i } as React.CSSProperties}>{mot}</span>
               ))}
             </h1>
             {actif.mois && <p className="mois-produit">{actif.mois}</p>}
+            {rayon === "frappuccino" && <p className="base-produit">Un frappé, c’est une boisson broyée avec la glace : épaisse, très froide, à la paille.</p>}
             {actif.base && <p className="base-produit">{actif.base}</p>}
             <p className="description-produit">{actif.texte}</p>
             <button className="lien-details" type="button" onClick={() => setPanneau("ingredients")}>
               <IconePlus /> Ingrédients et allergènes
             </button>
-            {!actif.libre && <ChoixLait prix={actif.prix} lait={lait} onChange={setLait} mousse={mousse} onMousse={setMousse} />}
+            {!actif.libre && laits.length > 1 && <ChoixLait laits={laits} prix={actif.prix} lait={laitActif} onChange={setLait} mousse={mousse} onMousse={setMousse} />}
             <div className="achat-produit">
               {!actif.libre && (
                 <div className="quantite-produit" role="group" aria-label="Quantité">
@@ -321,19 +372,21 @@ export default function Boutique() {
                   <button type="button" aria-label={`Un ${actif.nom} de plus`} onClick={() => setQuantite((q) => Math.min(20, q + 1))}>+</button>
                 </div>
               )}
-              <button className="ajouter-panier" type="button" onClick={ajouterActif}>
-                <span>{actif.libre ? "Composer mon latté" : ajoute ? "Ajouté ✓" : "Ajouter au panier"}</span>
-                {!actif.libre && <strong>{fcfa(prixAvec(actif.prix, lait) * quantite)}</strong>}
+              <button className="ajouter-panier" type="button" onClick={ajouterActif} disabled={ferme}>
+                <span>{ferme ? "Pas disponible" : actif.libre ? "Composer mon latté" : ajoute ? "Ajouté ✓" : "Ajouter au panier"}</span>
+                {!actif.libre && !ferme && <strong>{fcfa(prixAvec(actif.prix, laitActif) * quantite)}</strong>}
               </button>
             </div>
             <p className="livraison-courte">Tournées à heure fixe · {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)} · MTN ou Moov Money</p>
           </div>
         </section>
 
+        )}
+
         <section className="raccourcis-boutique" aria-label="Autres informations">
           <button type="button" onClick={() => setPanneau("faq")}>Questions fréquentes</button>
           <Link href="/groupes">Bureaux et fêtes</Link>
-          <button type="button" onClick={offrirActif}>Offrir ce latté</button>
+          <button type="button" onClick={offrirActif} hidden={ferme || duRayon.length === 0}>Offrir en cadeau</button>
           {suivi && <Link href={`/suivi?c=${suivi}`}>Suivre ma commande</Link>}
           {derniere.length > 0 && (
             <button type="button" onClick={() => { derniere.forEach(ajouter); setOuvert(true); }}>
@@ -361,7 +414,7 @@ export default function Boutique() {
         >
           <div className="panneau-entete">
             <h2 id="titre-panneau">{titrePanneau(panneau, actif.nom)}</h2>
-            {panneau === "lattes" && <span className="pastille-titre" aria-label={`${CARTE.length} lattés`}>{CARTE.length}</span>}
+            {panneau === "lattes" && <span className="pastille-titre" aria-label={`${CARTE.length} articles`}>{CARTE.length}</span>}
             <button type="button" className="fermer-panneau" aria-label="Fermer" onClick={() => panneauRef.current?.close()}>
               <IconeFermer />
             </button>
@@ -369,11 +422,11 @@ export default function Boutique() {
           <div className="panneau-contenu">
             {panneau === "menu" && (
               <nav className="liens-menu" aria-label="Menu principal">
-                <button type="button" onClick={() => setPanneau("lattes")}>Les lattés</button>
+                <button type="button" onClick={() => setPanneau("lattes")}>La carte</button>
                 <button type="button" onClick={() => setPanneau("faq")}>Questions fréquentes</button>
                 <button type="button" onClick={ouvrirCommande}>Mon panier ({nombre})</button>
                 <Link href="/groupes" onClick={() => setPanneau(null)}>Bureaux et fêtes</Link>
-                <button type="button" onClick={offrirActif}>Offrir ce latté</button>
+                {!ferme && duRayon.length > 0 && <button type="button" onClick={offrirActif}>Offrir en cadeau</button>}
               </nav>
             )}
             {panneau === "lattes" && (
@@ -386,11 +439,12 @@ export default function Boutique() {
                       onClick={() => { choisir(index); panneauRef.current?.close(); }}
                     >
                       <span className="vignette-liste" style={{ background: l.fond }}>
-                        <Image src={`/lattes/photo/${l.id}.webp`} alt="" width={GOBELET[l.id] ?? 440} height={760} sizes="44px" />
+                        <Image src={`/lattes/photo/${photoDe(l)}.webp`} alt="" width={GOBELET[photoDe(l)] ?? 440} height={760} sizes="44px" />
                       </span>
                       <span className="nom-liste">
                         {l.nom}
                         {l.mois && <small>{l.mois}</small>}
+                        {fermes.includes(rayonDe(l)) && <small>Pas disponible</small>}
                       </span>
                       <span className="prix-liste">{fcfa(l.prix)}</span>
                     </button>
@@ -401,7 +455,8 @@ export default function Boutique() {
             {panneau === "ingredients" && (
               <DetailsLatte
                 latte={actif}
-                lait={lait}
+                lait={laitActif}
+                ferme={ferme}
                 quantite={quantite}
                 onAjouter={() => { ajouterActif(); panneauRef.current?.close(); }}
               />
@@ -426,18 +481,18 @@ export default function Boutique() {
                 </details>
                 <details>
                   <summary>Quel lait puis-je choisir ?<IconePlus /></summary>
-                  <p>Lait entier, ou lait d’avoine pour les intolérants au lactose : le prix de chaque boisson s’affiche au choix. La crème (cold foam) contient du lait : avec l’avoine, vous pouvez la retirer. Le sucre se règle dans le panier.</p>
+                  <p>Pour les lattés, lait entier ou lait végétal. Les frappés sont au lait entier ; pour le Matcha Frappé, vous pouvez choisir le lait d’avoine. La crème (cold foam) contient du lait : avec le lait végétal ou d’avoine, vous pouvez la retirer. Le sucre se règle dans le panier.</p>
                 </details>
                 <details>
                   <summary>Comment commander pour un groupe ?<IconePlus /></summary>
-                  <p>Les commandes de dix lattés ou plus passent par la page dédiée.</p>
+                  <p>Les commandes de dix articles ou plus passent par la page dédiée.</p>
                   <Link href="/groupes" onClick={() => setPanneau(null)}>Commander pour un groupe</Link>
                 </details>
                 <details>
                   <summary>Comment suivre ma commande ?<IconePlus /></summary>
                   <p>Après le paiement, vous recevez un lien de suivi. La page indique quand Esther prépare la commande et quand le livreur part.</p>
                 </details>
-                <button type="button" className="ajouter-panier bouton-panneau" onClick={() => setPanneau("lattes")}>Voir les lattés</button>
+                <button type="button" className="ajouter-panier bouton-panneau" onClick={() => setPanneau("lattes")}>Voir la carte</button>
               </div>
             )}
           </div>
@@ -446,7 +501,7 @@ export default function Boutique() {
 
       {nombre > 0 && !ouvert && !compose && (
         <aside className="barre-panier" aria-label="Récapitulatif du panier">
-          <p><span>{nombre} {nombre > 1 ? "lattés" : "latté"}</span><strong>{fcfa(total)}</strong></p>
+          <p><span>{nombre} {nombre > 1 ? "articles" : "article"}</span><strong>{fcfa(total)}</strong></p>
           <button type="button" className="bouton-panier-bas" onClick={ouvrirCommande}>Voir le panier</button>
         </aside>
       )}
@@ -465,17 +520,17 @@ export default function Boutique() {
 const prixAvec = (prix: number, lait: string) => prix + (LAITS.find((l) => l.id === lait)?.prix ?? 0);
 
 // Le lait fait partie de la boisson : on montre le prix de chaque version, pas un « supplément ».
-function ChoixLait({ prix, lait, onChange, mousse, onMousse }: { prix: number; lait: string; onChange: (id: string) => void; mousse: string; onMousse: (id: string) => void }) {
+function ChoixLait({ laits, prix, lait, onChange, mousse, onMousse }: { laits: Option[]; prix: number; lait: string; onChange: (id: string) => void; mousse: string; onMousse: (id: string) => void }) {
   return (
     <div className="choix-lait">
       <div className="laits" role="group" aria-label="Quel lait ?">
-        {LAITS.map((o) => (
+        {laits.map((o) => (
           <button key={o.id} type="button" className={lait === o.id ? "lait lait-choisi" : "lait"} aria-pressed={lait === o.id} onClick={() => onChange(o.id)}>
             {o.nom} · {fcfa(prixAvec(prix, o.id))}
           </button>
         ))}
       </div>
-      {lait === "vegetal" && (
+      {lait !== "classique" && (
         <div className="laits" role="group" aria-label="Cold foam">
           {MOUSSES.map((o) => (
             <button key={o.id} type="button" className={mousse === o.id ? "lait lait-choisi" : "lait"} aria-pressed={mousse === o.id} onClick={() => onMousse(o.id)}>
@@ -488,24 +543,24 @@ function ChoixLait({ prix, lait, onChange, mousse, onMousse }: { prix: number; l
   );
 }
 
-function DetailsLatte({ latte, lait, quantite, onAjouter }: { latte: Latte; lait: string; quantite: number; onAjouter: () => void }) {
+function DetailsLatte({ latte, lait, ferme, quantite, onAjouter }: { latte: Latte; lait: string; ferme: boolean; quantite: number; onAjouter: () => void }) {
   return (
     <div className="details-latte">
       <div className="resume-latte">
-        <Image src={`/lattes/photo/${latte.id}.webp`} alt="" width={GOBELET[latte.id] ?? 440} height={760} sizes="48px" />
-        <div><strong>{latte.nom}</strong><span>{CONTENANCE}</span></div>
+        <Image src={`/lattes/photo/${photoDe(latte)}.webp`} alt="" width={GOBELET[photoDe(latte)] ?? 440} height={760} sizes="48px" />
+        <div><strong>{latte.nom}</strong><span>{rayonDe(latte) === "cookie" ? "À l’unité" : CONTENANCE}</span></div>
       </div>
       <h3>La recette</h3>
       <p>{latte.texte}</p>
       <dl>
-        <div><dt>Format</dt><dd>{CONTENANCE}</dd></div>
+        <div><dt>Format</dt><dd>{rayonDe(latte) === "cookie" ? "À l’unité" : CONTENANCE}</dd></div>
         <div><dt>Caféine</dt><dd>{latte.cafe}</dd></div>
         <div><dt>Allergènes</dt><dd>{latte.allergenes.join(", ")}</dd></div>
       </dl>
-      <p className="note-lait">La crème est incluse et contient du lait. Avec le lait d’avoine, vous pouvez la retirer. L’avoine peut contenir du gluten.</p>
-      <button type="button" className="ajouter-panier bouton-details" onClick={onAjouter}>
-        <span>{latte.libre ? "Composer mon latté" : quantite > 1 ? `Ajouter ${quantite} au panier` : "Ajouter au panier"}</span>
-        {!latte.libre && <strong>{fcfa(prixAvec(latte.prix, lait) * quantite)}</strong>}
+      {rayonDe(latte) !== "cookie" && <p className="note-lait">La crème est incluse et contient du lait.{laitsDe(latte).length > 1 ? " Sans lait entier, vous pouvez la retirer." : ""}{laitsDe(latte).some((o) => o.id === "avoine") ? " L’avoine peut contenir du gluten." : ""}</p>}
+      <button type="button" className="ajouter-panier bouton-details" onClick={onAjouter} disabled={ferme}>
+        <span>{ferme ? "Pas disponible" : latte.libre ? "Composer mon latté" : quantite > 1 ? `Ajouter ${quantite} au panier` : "Ajouter au panier"}</span>
+        {!latte.libre && !ferme && <strong>{fcfa(prixAvec(latte.prix, lait) * quantite)}</strong>}
       </button>
     </div>
   );
@@ -530,7 +585,7 @@ function Composer({ onFermer, onAjouter }: { onFermer: () => void; onAjouter: (l
           <button type="button" className="lien" onClick={onFermer}>Fermer</button>
         </div>
         <div className="feuille-corps">
-          <Choix titre="Le lait" nom="lait" options={LAITS} valeur={lait} onChange={setLait} />
+          <Choix titre="Le lait" nom="lait" options={laitsDe(latte)} valeur={lait} onChange={setLait} />
           <Choix titre={`Les sirops, ${MAX_SIROPS} au choix`} nom="sirop" options={SIROPS} valeur={sirops} multiple max={MAX_SIROPS} onChange={setSirops} />
           <Choix titre="Par-dessus, si vous voulez" nom="supplement" options={SUPPLEMENTS} valeur={supplements} multiple max={MAX_DESSUS} onChange={setSupplements} />
           <div className="quantite-composer"><span>Combien ?</span><Compteur nom="latté composé" valeur={quantite} onMoins={() => setQuantite((q) => Math.max(1, q - 1))} onPlus={() => setQuantite((q) => Math.min(20, q + 1))} /></div>
@@ -590,7 +645,7 @@ function Choix({ titre, nom, options, valeur, multiple, max, onChange }: {
 function titrePanneau(panneau: Exclude<Panneau, null>, nom: string) {
   if (panneau === "menu") return "Menu";
   if (panneau === "faq") return "Questions";
-  if (panneau === "lattes") return "Lattés";
+  if (panneau === "lattes") return "La carte";
   if (panneau === "ingredients") return "Ingrédients et allergènes";
   return nom;
 }
