@@ -160,7 +160,7 @@ export default function Suivi() {
                 </div>
                 {premier && (
                   <div className="suivi-gobelet" aria-hidden="true">
-                    <Image src={`/lattes/photo/${premier.photo ?? premier.id}.webp`} alt="" width={440} height={760} sizes="(max-width: 640px) 34vw, 200px" priority />
+                    <Image src={`/produits/${premier.photo ?? premier.id}.webp`} alt="" width={440} height={760} sizes="(max-width: 640px) 34vw, 200px" priority />
                     <BadgeEsther className="badge-suivi" /> {/* slop-ok : badge rond demandé, la signature d’Esther */}
                   </div>
                 )}

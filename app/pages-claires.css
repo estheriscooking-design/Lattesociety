@@ -1,0 +1,3 @@
+/* Suivi, groupes et cadeau reprennent les couleurs de la carte, au lieu d’un crème à part */
+body:has(main.suivi) { background: #fce9a6; }
+main.suivi, main.suivi h1, main.suivi h2, main.suivi p { color: oklch(0.31 0.07 95); }

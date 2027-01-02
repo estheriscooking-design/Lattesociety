@@ -147,7 +147,7 @@ export default function Groupes() {
             {CARTE.map((latte) => (
               <li key={latte.id} className="ligne">
                 <span className="groupe-vignette" style={{ background: latte.fond }} aria-hidden="true">
-                  <Image src={`/lattes/photo/${photoDe(latte)}.webp`} alt="" width={440} height={760} sizes="56px" />
+                  <Image src={`/produits/${photoDe(latte)}.webp`} alt="" width={440} height={760} sizes="56px" />
                 </span>
                 <div className="ligne-texte">
                   <strong>{latte.nom}</strong>

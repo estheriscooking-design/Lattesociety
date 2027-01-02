@@ -45,10 +45,10 @@ const DIMENSIONS: Record<string, number> = {
   banane: 338, cafe: 461, cannelle: 445, caramel: 663, creme: 367, erable: 373, glacon: 250,
   matcha: 195, chocolat: 400, pistache: 315, "chocolat-blanc": 311, "pain-perdu": 335, speculoos: 345, "sucre-roux": 215, ube: 195, vanille: 233,
 };
-const GOBELET: Record<string, number> = {
-  "banana-bread": 397, "brown-sugar-shaken-espresso": 397, "cinnamon-roll": 448, compose: 434,
-  "cookies-butter-cloud": 397, "french-toast": 441, matcha: 397, "frappe-pistache": 397, "frappe-chocolat-blanc": 397, ube: 483,
-};
+// Pour l'instant les gobelets sont des images ; la 3D reviendra quand elle aura ce niveau.
+const AVEC_3D = false as boolean;
+
+const GOBELET: Record<string, number> = { "banana-bread": 392, "cookies-butter-cloud": 397, "brown-sugar-shaken-espresso": 392, "matcha": 395, "frappe-pistache": 352, "frappe-chocolat-blanc": 395, "cookie-chocolat": 639, "cheesecake": 886 };
 
 export default function Boutique() {
   const [latte, setLatte] = useState(0);
@@ -223,7 +223,7 @@ export default function Boutique() {
     mesurer(`ajout:${actif.id}`);
     setQuantite(1);
     gobelet.current?.rebondir();
-    envoler(gobelet.current?.photo() ?? `/lattes/photo/${photoDe(actif)}.webp`);
+    envoler(gobelet.current?.photo() ?? `/produits/${photoDe(actif)}.webp`);
     setAjoute(true);
     window.setTimeout(() => setAjoute(false), 1300);
   };
@@ -332,7 +332,7 @@ export default function Boutique() {
                 ))}
                 <Image
                   className="gobelet-produit"
-                  src={`/lattes/photo/${photoDe(l)}.webp`}
+                  src={`/produits/${photoDe(l)}.webp`}
                   alt={index === latte ? `${l.nom}, préparé par Esther` : ""}
                   width={GOBELET[photoDe(l)] ?? 440}
                   height={760}
@@ -342,7 +342,7 @@ export default function Boutique() {
                 />
               </div>
             ))}
-            {rayon !== "dessert" && (
+            {AVEC_3D && rayon !== "dessert" && (
               <Gobelet3D
                 etat={{ latte: photoDe(actif), sens, mousse: !sansMousse, avoine: laitActif !== "classique", ouvert: decouvert }}
                 contenance={CONTENANCE}
@@ -374,7 +374,7 @@ export default function Boutique() {
                   aria-pressed={index === latte}
                   onClick={() => choisir(index)}
                 >
-                  <Image src={`/lattes/photo/${photoDe(l)}.webp`} alt="" width={GOBELET[photoDe(l)] ?? 440} height={760} sizes="40px" />
+                  <Image src={`/produits/${photoDe(l)}.webp`} alt="" width={GOBELET[photoDe(l)] ?? 440} height={760} sizes="40px" />
                   <span>{fermes.includes(l.id) ? "Pas disponible" : l.nom.replace(/ (Latté|Shaken Espresso|Frappé| au chocolat).*/, "")}</span>
                 </button>
               ))}
@@ -474,7 +474,7 @@ export default function Boutique() {
                       onClick={() => { choisir(index); panneauRef.current?.close(); }}
                     >
                       <span className="vignette-liste" style={{ background: l.fond }}>
-                        <Image src={`/lattes/photo/${photoDe(l)}.webp`} alt="" width={GOBELET[photoDe(l)] ?? 440} height={760} sizes="44px" />
+                        <Image src={`/produits/${photoDe(l)}.webp`} alt="" width={GOBELET[photoDe(l)] ?? 440} height={760} sizes="44px" />
                       </span>
                       <span className="nom-liste">
                         {l.nom}
@@ -498,6 +498,10 @@ export default function Boutique() {
             )}
             {panneau === "faq" && (
               <div className="faq-boutique">
+                <details>
+                  <summary>Comment passer commande ?<IconePlus /></summary>
+                  <p>Choisissez vos boissons et desserts, ajoutez-les au panier, indiquez votre quartier et votre heure, puis payez par Mobile Money.</p>
+                </details>
                 <details>
                   <summary>Où livrez-vous ?<IconePlus /></summary>
                   <p>À Cotonou et à Abomey-Calavi. Les frais varient selon le quartier, de {fcfa(LIVRAISON.mini)} à {fcfa(LIVRAISON.maxi)}.</p>
@@ -526,6 +530,11 @@ export default function Boutique() {
                 <details>
                   <summary>Comment suivre ma commande ?<IconePlus /></summary>
                   <p>Après le paiement, vous recevez un lien de suivi. La page indique quand Esther prépare la commande et quand le livreur part.</p>
+                </details>
+                <details>
+                  <summary>Comment contacter Esther ?<IconePlus /></summary>
+                  <p>Écrivez-lui sur Instagram.</p>
+                  <a href="https://www.instagram.com/esther_is_cooking/" target="_blank" rel="noreferrer">@esther_is_cooking</a>
                 </details>
                 <button type="button" className="ajouter-panier bouton-panneau" onClick={() => setPanneau("lattes")}>Voir la carte</button>
               </div>
@@ -582,7 +591,7 @@ function DetailsLatte({ latte, lait, ferme, quantite, onAjouter }: { latte: Latt
   return (
     <div className="details-latte">
       <div className="resume-latte">
-        <Image src={`/lattes/photo/${photoDe(latte)}.webp`} alt="" width={GOBELET[photoDe(latte)] ?? 440} height={760} sizes="48px" />
+        <Image src={`/produits/${photoDe(latte)}.webp`} alt="" width={GOBELET[photoDe(latte)] ?? 440} height={760} sizes="48px" />
         <div><strong>{latte.nom}</strong><span>{rayonDe(latte) === "dessert" ? "À l’unité" : CONTENANCE}</span></div>
       </div>
       <h3>La recette</h3>

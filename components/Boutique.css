@@ -8,6 +8,9 @@
   --encre-boutique: color-mix(in oklab, var(--teinte-latte) 34%, #22130e); /* slop-ok : mélange de couleurs opaque, contraste vérifié (≥ 7,9:1 texte, ≥ 4,6:1 titres) */
   --creme-boutique: color-mix(in oklab, var(--fond-latte) 30%, #fffaf2); /* slop-ok : mélange de couleurs opaque, contraste vérifié (≥ 7,9:1 texte, ≥ 4,6:1 titres) */
   --papier-boutique: color-mix(in oklab, var(--fond-latte) 14%, #fffdf8); /* slop-ok : mélange de couleurs opaque, contraste vérifié (≥ 7,9:1 texte, ≥ 4,6:1 titres) */
+  /* L'encre et la crème suivent la couleur de la page : verte chez le matcha, rousse chez le brown sugar */
+  --encre-boutique: oklch(from var(--fond-latte) 0.31 0.07 h);
+  --creme-boutique: oklch(from var(--fond-latte) 0.975 0.025 h);
   --titre-latte: var(--encre-boutique); /* une seule encre par boisson, titres compris */
   /* Les boutons des rayons et du lait suivent la boisson, comme le reste */
   --brun: var(--encre-boutique);
@@ -1108,10 +1111,9 @@
   .boutique .image-produit { width: min(100%, max(190px, calc(100svh - 480px)), 420px); }
 }
 
-/* Les desserts sont de vraies photos carrées sur fond coloré : on les montre en grand, cadrées */
-.boutique .scene-latte img:is([src*="cookie-chocolat"], [src*="cheesecake"]) { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; rotate: none; filter: none; border-radius: 28px; }
-.boutique .image-produit:has(.scene-active img:is([src*="cookie-chocolat"], [src*="cheesecake"]))::after { display: none; }
-.boutique .vignette-latte img:is([src*="cookie-chocolat"], [src*="cheesecake"]) { width: 46px; height: 46px; object-fit: cover; border-radius: 12px; }
+/* Gobelets et desserts sont détourés : ils se posent sur la couleur de la page */
+.boutique .scene-latte .gobelet-produit { rotate: 0deg; height: 94%; filter: drop-shadow(0 30px 26px oklch(from var(--fond-latte) 0.45 0.09 h / 0.35)); } /* slop-ok : ombre portée du produit */
+.boutique .scene-latte img.gobelet-produit:is([src*="cookie-chocolat"], [src*="cheesecake"]) { width: 96%; height: 88%; object-fit: contain; }
 /* Avec les deux choix (lait et cold foam), on resserre pour garder l'achat à l'écran */
 @media (max-width: 760px) {
   .boutique .choix-lait .laits + .laits { flex-wrap: nowrap; margin-top: 0; }

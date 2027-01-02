@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import "./globals.css";
+import "./pages-claires.css";
 
 // Polices dans l'esprit de doe.co.nz (11/2026) :
 // - texte : General Sans, gratuite, servie par Fontshare ;

@@ -45,7 +45,7 @@ export const LATTES: Latte[] = [
     teinte: "#C9963F",
     haut: "#F4E3BE",
     bas: "#B9853F",
-    fond: "#F6D46A",
+    fond: "#FCE9A6",
     cafe: "Avec café",
     allergenes: ["lait"],
   },
@@ -73,7 +73,7 @@ export const LATTES: Latte[] = [
     teinte: "#C28E55",
     haut: "#F6E7D0",
     bas: "#C28E55",
-    fond: "#F3BE8E",
+    fond: "#F7B08C",
     cafe: "Avec café",
     allergenes: ["lait", "gluten (spéculoos)"],
   },
@@ -88,7 +88,7 @@ export const LATTES: Latte[] = [
     // Vert mesuré sur les photos d'Esther (#8CA654, #849661, #718C48) : olive, pas menthe.
     haut: "#7E9A45",
     bas: "#DDE2BC",
-    fond: "#C5D884",
+    fond: "#A9CB62",
     cafe: "Sans café, avec la théine du thé vert",
     allergenes: ["lait"],
   },
@@ -102,7 +102,7 @@ export const LATTES: Latte[] = [
     teinte: "#633A24",
     haut: "#B07C52",
     bas: "#633A24",
-    fond: "#DDA46C",
+    fond: "#C99873",
     cafe: "Avec café (espresso)",
     allergenes: ["lait"],
   },
@@ -161,12 +161,13 @@ LATTES.push({
   ...LATTES.find((x) => x.id === "matcha")!,
   id: "frappe-matcha",
   nom: "Matcha Frappé",
-  texte: "Poudre et sirop de matcha, lait et glaçons, broyés ensemble. Sans café.",
+  texte: "Matcha et lait broyés avec de la glace pilée, chantilly et sauce chocolat blanc. Sans café.",
   rayon: "frappuccino",
   photo: "matcha",
   prix: 2500,
   masque: false,
   laits: ["classique", "avoine"], // décidé le 01/01/2027 : le client choisit
+  allergenes: [...new Set([...LATTES.find((x) => x.id === "matcha")!.allergenes, "soja possible (chocolat)"])], // sauce chocolat blanc
 });
 
 // Liste d'Esther du 01/01/2027 : trois lattés, trois frappés (matcha, pistache, chocolat blanc), des cookies.
@@ -183,28 +184,28 @@ const autre = (l: Partial<Latte> & Pick<Latte, "id" | "nom" | "texte" | "prix" |
 LATTES.push(
   autre({
     id: "frappe-pistache", nom: "Pistache Frappé", sirop: "Pistache", prix: 2500,
-    texte: "Pistache, lait entier et glaçons, broyés ensemble, sous un nuage de crème.",
-    teinte: "#8A9A4B", haut: "#CBD79A", bas: "#9DAD63", fond: "#D2DF92",
+    texte: "Pistache et lait entier broyés avec de la glace pilée, chantilly, éclats et sauce pistache.",
+    teinte: "#8A9A4B", haut: "#CBD79A", bas: "#9DAD63", fond: "#D8CC9C",
     cafe: "À préciser", allergenes: ["lait", "fruits à coque (pistache)"],
   }),
   autre({
     id: "frappe-chocolat-blanc", nom: "Chocolat Blanc Frappé", sirop: "Chocolat blanc", prix: 2500,
-    texte: "Chocolat blanc, lait entier et glaçons, broyés ensemble, sous un nuage de crème.",
-    teinte: "#B08A52", haut: "#FBF1DC", bas: "#E8D2A6", fond: "#F5DC9F",
+    texte: "Chocolat blanc et lait entier broyés avec de la glace pilée, chantilly et sauce chocolat blanc.",
+    teinte: "#B08A52", haut: "#FBF1DC", bas: "#E8D2A6", fond: "#F3EADB",
     cafe: "À préciser", allergenes: ["lait", "soja possible (chocolat)"],
   }),
   autre({
-    id: "cookie-chocolat", photo: "cookie-chocolat-coupe", nom: "Cookie au chocolat", prix: 2000, rayon: "dessert", laits: [],
+    id: "cookie-chocolat", nom: "Cookie au chocolat", prix: 2000, rayon: "dessert", laits: [],
     texte: "Un cookie aux pépites de chocolat.",
-    teinte: "#6B3F22", haut: "#D9A866", bas: "#B87E40", fond: "#E6BF86",
+    teinte: "#6B3F22", haut: "#D9A866", bas: "#B87E40", fond: "#B9C6DE",
     cafe: "Sans café", allergenes: ["gluten", "œufs", "lait", "soja possible (chocolat)"],
   }),
   // Les desserts tournent d'une semaine à l'autre : Esther ouvre ou ferme chacun depuis /esther.
   // PRIX DU CHEESECAKE À CONFIRMER (2 000 F repris du cookie).
   autre({
-    id: "cheesecake", photo: "cheesecake-speculoos", nom: "Cheesecake spéculoos", prix: 2000, rayon: "dessert", laits: [],
+    id: "cheesecake", nom: "Cheesecake spéculoos", prix: 2000, rayon: "dessert", laits: [],
     texte: "Une part de cheesecake, nappée de spéculoos.",
-    teinte: "#A8692C", haut: "#F8E7B8", bas: "#C98B45", fond: "#F6CF73",
+    teinte: "#A8692C", haut: "#F8E7B8", bas: "#C98B45", fond: "#F0A35E",
     cafe: "Sans café", allergenes: ["gluten", "œufs", "lait", "soja possible (spéculoos)"],
   }),
 );

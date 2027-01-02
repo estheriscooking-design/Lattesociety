@@ -327,7 +327,7 @@ export default function Commande({
                   return (
                     <li key={l.cle} className="ligne-panier">
                       <span className="vignette-liste" style={{ background: latte.fond }}>
-                        <Image src={`/lattes/photo/${latte.photo ?? latte.id}.webp`} alt="" width={440} height={760} sizes="44px" />
+                        <Image src={`/produits/${latte.photo ?? latte.id}.webp`} alt="" width={440} height={760} sizes="44px" />
                       </span>
                       <div className="ligne-texte">
                         <strong>{latte.nom}</strong>
@@ -569,7 +569,7 @@ export default function Commande({
       {large && (
         <aside className="cote-recu" aria-label="Votre commande" style={{ background: premier?.fond }}>
           {premier && (
-            <Image className="produit-recu" src={`/lattes/photo/${premier.photo ?? premier.id}.webp`} alt="" width={440} height={760} sizes="160px" />
+            <Image className="produit-recu" src={`/produits/${premier.photo ?? premier.id}.webp`} alt="" width={440} height={760} sizes="160px" />
           )}
           {recu}
         </aside>
