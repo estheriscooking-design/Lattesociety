@@ -1108,9 +1108,10 @@
   .boutique .image-produit { width: min(100%, max(190px, calc(100svh - 480px)), 420px); }
 }
 
-/* Les desserts sont larges et bas : on les agrandit pour qu'ils remplissent la scène comme un gobelet */
-.boutique .scene-latte img:is([src*="cookie-chocolat"], [src*="cheesecake"]) { scale: 1.5; }
-.boutique .vignette-latte img:is([src*="cookie-chocolat"], [src*="cheesecake"]) { scale: 1.6; }
+/* Les desserts sont de vraies photos carrées sur fond coloré : on les montre en grand, cadrées */
+.boutique .scene-latte img:is([src*="cookie-chocolat"], [src*="cheesecake"]) { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; rotate: none; filter: none; border-radius: 28px; }
+.boutique .image-produit:has(.scene-active img:is([src*="cookie-chocolat"], [src*="cheesecake"]))::after { display: none; }
+.boutique .vignette-latte img:is([src*="cookie-chocolat"], [src*="cheesecake"]) { width: 46px; height: 46px; object-fit: cover; border-radius: 12px; }
 /* Avec les deux choix (lait et cold foam), on resserre pour garder l'achat à l'écran */
 @media (max-width: 760px) {
   .boutique .choix-lait .laits + .laits { flex-wrap: nowrap; margin-top: 0; }

@@ -194,7 +194,7 @@ LATTES.push(
     cafe: "À préciser", allergenes: ["lait", "soja possible (chocolat)"],
   }),
   autre({
-    id: "cookie-chocolat", nom: "Cookie au chocolat", prix: 2000, rayon: "dessert", laits: [],
+    id: "cookie-chocolat", photo: "cookie-chocolat-coupe", nom: "Cookie au chocolat", prix: 2000, rayon: "dessert", laits: [],
     texte: "Un cookie aux pépites de chocolat.",
     teinte: "#6B3F22", haut: "#D9A866", bas: "#B87E40", fond: "#E6BF86",
     cafe: "Sans café", allergenes: ["gluten", "œufs", "lait", "soja possible (chocolat)"],
@@ -202,10 +202,10 @@ LATTES.push(
   // Les desserts tournent d'une semaine à l'autre : Esther ouvre ou ferme chacun depuis /esther.
   // PRIX DU CHEESECAKE À CONFIRMER (2 000 F repris du cookie).
   autre({
-    id: "cheesecake", nom: "Cheesecake", prix: 2000, rayon: "dessert", laits: [],
-    texte: "Une part de cheesecake.",
+    id: "cheesecake", photo: "cheesecake-speculoos", nom: "Cheesecake spéculoos", prix: 2000, rayon: "dessert", laits: [],
+    texte: "Une part de cheesecake, nappée de spéculoos.",
     teinte: "#A8692C", haut: "#F8E7B8", bas: "#C98B45", fond: "#F6CF73",
-    cafe: "Sans café", allergenes: ["gluten", "œufs", "lait"],
+    cafe: "Sans café", allergenes: ["gluten", "œufs", "lait", "soja possible (spéculoos)"],
   }),
 );
 

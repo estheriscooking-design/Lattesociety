@@ -54,16 +54,6 @@ export const INGREDIENTS: Record<string, Flottant[]> = {
     { nom: "chocolat-blanc", x: 74, y: 8, l: 20, r: 18 },
     { nom: "glacon", x: 74, y: 66, l: 16, r: -14 },
   ],
-  "cookie-chocolat": [
-    { nom: "chocolat", x: 2, y: 16, l: 26, r: -14 },
-    { nom: "sucre-roux", x: 74, y: 12, l: 20, r: 16 },
-    { nom: "chocolat", x: 74, y: 66, l: 18, r: 20 },
-  ],
-  cheesecake: [
-    { nom: "speculoos", x: 2, y: 16, l: 28, r: -14 },
-    { nom: "creme", x: 74, y: 12, l: 20, r: 10 },
-    { nom: "vanille", x: 72, y: 66, l: 24, r: -20 },
-  ],
   compose: [
     { nom: "cafe", x: 6, y: 12, l: 18, r: -14 },
     { nom: "vanille", x: 70, y: 10, l: 26, r: 26 },

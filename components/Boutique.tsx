@@ -338,7 +338,7 @@ export default function Boutique() {
                   height={760}
                   preload={index === latte}
                   loading="eager"
-                  sizes="(max-width: 760px) 52vw, 26vw"
+                  sizes={rayonDe(l) === "dessert" ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 760px) 52vw, 26vw"}
                 />
               </div>
             ))}
